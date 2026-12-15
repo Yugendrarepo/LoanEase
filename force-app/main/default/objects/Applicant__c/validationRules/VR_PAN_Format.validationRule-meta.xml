@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VR_PAN_Format</fullName>
+    <active>true</active>
+    <description>BR-03: PAN format check (case-insensitive; Apex stores it upper case).</description>
+    <errorConditionFormula>NOT(REGEX(UPPER(PAN_Number__c), "[A-Z]{5}[0-9]{4}[A-Z]"))</errorConditionFormula>
+    <errorDisplayField>PAN_Number__c</errorDisplayField>
+    <errorMessage>PAN must match the format AAAAA9999A.</errorMessage>
+</ValidationRule>

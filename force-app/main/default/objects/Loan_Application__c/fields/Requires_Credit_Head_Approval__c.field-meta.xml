@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Requires_Credit_Head_Approval__c</fullName>
+    <description>True when Loan Amount is above the two-level threshold (Rs 10 lakh). Kept in sync by the Set_Approval_Level before-save flow; drives the Credit Head sharing rule and approval step 2. A checkbox because criteria sharing rules cannot filter on Currency fields.</description>
+    <label>Requires Credit Head Approval</label>
+    <defaultValue>false</defaultValue>
+    <type>Checkbox</type>
+</CustomField>

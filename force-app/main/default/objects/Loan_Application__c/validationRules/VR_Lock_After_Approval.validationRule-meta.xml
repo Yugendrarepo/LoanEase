@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VR_Lock_After_Approval</fullName>
+    <active>true</active>
+    <description>BR-22: amount and tenure are locked after approval.</description>
+    <errorConditionFormula>AND(NOT(ISNEW()), OR(ISCHANGED(Loan_Amount__c), ISCHANGED(Tenure_Months__c)), OR(ISPICKVAL(PRIORVALUE(Status__c),"Approved"), ISPICKVAL(PRIORVALUE(Status__c),"Disbursed"), ISPICKVAL(PRIORVALUE(Status__c),"Active"), ISPICKVAL(PRIORVALUE(Status__c),"Closed")))</errorConditionFormula>
+    <errorDisplayField>Loan_Amount__c</errorDisplayField>
+    <errorMessage>Amount and tenure cannot change after approval. Create a new application.</errorMessage>
+</ValidationRule>

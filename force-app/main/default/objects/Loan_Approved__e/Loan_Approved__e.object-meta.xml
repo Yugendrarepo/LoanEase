@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description>Published on final approval of a loan (FR-24, INT-06). Subscribers: Ops task flow, audit Apex, officer toast LWC.</description>
+    <eventType>HighVolume</eventType>
+    <label>Loan Approved</label>
+    <pluralLabel>Loan Approved Events</pluralLabel>
+    <publishBehavior>PublishAfterCommit</publishBehavior>
+</CustomObject>

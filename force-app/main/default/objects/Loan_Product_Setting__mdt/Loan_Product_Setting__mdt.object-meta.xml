@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Per-product rate, limits, approval threshold and documents. Change without deployment (BRD config data).</description>
+    <label>Loan Product Setting</label>
+    <pluralLabel>Loan Product Settings</pluralLabel>
+    <visibility>Public</visibility>
+</CustomObject>

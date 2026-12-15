@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PathAssistant xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <entityName>Loan_Application__c</entityName>
+    <fieldName>Status__c</fieldName>
+    <masterLabel>Car Loan Path</masterLabel>
+    <pathAssistantSteps>
+        <fieldNames>Loan_Amount__c</fieldNames>
+        <fieldNames>Tenure_Months__c</fieldNames>
+        <fieldNames>Loan_Product__c</fieldNames>
+        <info>&lt;p&gt;Application already saved but not submitted. Applicant completes the wizard.&lt;/p&gt;</info>
+        <picklistValueName>Draft</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>Submitted_Date__c</fieldNames>
+        <fieldNames>Assigned_Officer__c</fieldNames>
+        <fieldNames>Application_Source__c</fieldNames>
+        <info>&lt;p&gt;Start review: move to Document Verification. Check the document checklist.&lt;/p&gt;</info>
+        <picklistValueName>Submitted</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>Documents_Verified__c</fieldNames>
+        <fieldNames>Employment_Type__c</fieldNames>
+        <fieldNames>Employer_Name__c</fieldNames>
+        <info>&lt;p&gt;Verify or reject each document with a comment. Run Verify PAN on the Applicant. The status moves to Credit Check automatically when all are Verified.&lt;/p&gt;</info>
+        <picklistValueName>Document Verification</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>Submitted_Date__c</fieldNames>
+        <fieldNames>Documents_Verified__c</fieldNames>
+        <info>&lt;p&gt;Documents missing for 7 days. When the applicant uploads, move back to Document Verification.&lt;/p&gt;</info>
+        <picklistValueName>On Hold</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>Credit_Score__c</fieldNames>
+        <fieldNames>Risk_Category__c</fieldNames>
+        <fieldNames>FOIR__c</fieldNames>
+        <info>&lt;p&gt;The bureau score arrives within minutes. Below 600 auto-rejects. FOIR must be 50% or less before you move to Pending Approval.&lt;/p&gt;</info>
+        <picklistValueName>Credit Check</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>FOIR__c</fieldNames>
+        <fieldNames>Risk_Category__c</fieldNames>
+        <fieldNames>AI_Summary__c</fieldNames>
+        <info>&lt;p&gt;Generate and review the AI summary, then Submit for Approval. Above 10 lakh the Credit Head also approves.&lt;/p&gt;</info>
+        <picklistValueName>Pending Approval</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>Approved_Date__c</fieldNames>
+        <fieldNames>Loan_Amount__c</fieldNames>
+        <fieldNames>Interest_Rate__c</fieldNames>
+        <info>&lt;p&gt;Amount and tenure are locked. Operations disburses from their task.&lt;/p&gt;</info>
+        <picklistValueName>Approved</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>Rejection_Reason__c</fieldNames>
+        <fieldNames>Credit_Score__c</fieldNames>
+        <info>&lt;p&gt;Final. Make sure the rejection reason is clear; the applicant has been emailed.&lt;/p&gt;</info>
+        <picklistValueName>Rejected</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <info>&lt;p&gt;Final. Withdrawn by the applicant before approval.&lt;/p&gt;</info>
+        <picklistValueName>Withdrawn</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>Disbursement_Date__c</fieldNames>
+        <fieldNames>Loan_Amount__c</fieldNames>
+        <info>&lt;p&gt;Loan Account and EMI schedule are being generated.&lt;/p&gt;</info>
+        <picklistValueName>Disbursed</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>Disbursement_Date__c</fieldNames>
+        <fieldNames>EMI_Amount__c</fieldNames>
+        <info>&lt;p&gt;Loan is running. EMIs are tracked on the Loan Account.&lt;/p&gt;</info>
+        <picklistValueName>Active</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <info>&lt;p&gt;Final. All EMIs paid.&lt;/p&gt;</info>
+        <picklistValueName>Closed</picklistValueName>
+    </pathAssistantSteps>
+    <recordTypeName>Car</recordTypeName>
+</PathAssistant>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Documents_Verified__c</fullName>
+    <description>True when every required document is Verified (BP-03). Set by Document_Verification_Complete flow; entry criterion for approval (BR-20).</description>
+    <label>Documents Verified</label>
+    <defaultValue>false</defaultValue>
+    <type>Checkbox</type>
+</CustomField>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Assigned_Officer__c</fullName>
+    <description>Loan Officer with the fewest open applications at creation (BR-09). Set by LoanApplicationService.</description>
+    <label>Assigned Officer</label>
+    <referenceTo>User</referenceTo>
+    <relationshipLabel>Assigned Loan Applications</relationshipLabel>
+    <relationshipName>Assigned_Loan_Applications</relationshipName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <type>Lookup</type>
+</CustomField>

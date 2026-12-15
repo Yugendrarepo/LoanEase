@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSetGroup xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Branch Manager = Loan Officer + Loan Approver, with product-rate edit muted.</description>
+    <label>Branch Manager</label>
+    <mutingPermissionSets>Branch_Manager_Muting</mutingPermissionSets>
+    <permissionSets>Loan_Officer</permissionSets>
+    <permissionSets>Loan_Approver</permissionSets>
+    <status>Updated</status>
+</PermissionSetGroup>

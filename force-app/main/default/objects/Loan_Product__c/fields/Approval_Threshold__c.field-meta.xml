@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Approval_Threshold__c</fullName>
+    <description>Amounts above this need Credit Head approval (approval matrix).</description>
+    <label>Two-Level Approval Above</label>
+    <precision>12</precision>
+    <scale>0</scale>
+    <required>true</required>
+    <type>Currency</type>
+</CustomField>

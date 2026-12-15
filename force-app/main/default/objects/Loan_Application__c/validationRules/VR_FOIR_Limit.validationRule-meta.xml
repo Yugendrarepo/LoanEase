@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VR_FOIR_Limit</fullName>
+    <active>true</active>
+    <description>BR-12: FOIR must be 50% or less to submit for approval.</description>
+    <errorConditionFormula>AND(ISCHANGED(Status__c), ISPICKVAL(Status__c,"Pending Approval"), FOIR__c &gt; 0.5)</errorConditionFormula>
+    <errorDisplayField>Status__c</errorDisplayField>
+    <errorMessage>FOIR is above 50%. This application cannot be submitted for approval.</errorMessage>
+</ValidationRule>

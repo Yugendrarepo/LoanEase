@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Interest_Component__c</fullName>
+    <description>Outstanding principal x monthly rate (BR-33).</description>
+    <label>Interest Component</label>
+    <precision>12</precision>
+    <scale>0</scale>
+    <type>Currency</type>
+</CustomField>

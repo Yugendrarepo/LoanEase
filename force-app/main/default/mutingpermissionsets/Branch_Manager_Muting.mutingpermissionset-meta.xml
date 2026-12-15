@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<MutingPermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Mutes product-rate editing for Branch Managers: only the Credit Head owns rates.</description>
+    <label>Branch Manager Muting</label>
+    <objectPermissions>
+        <allowCreate>false</allowCreate>
+        <allowDelete>true</allowDelete>
+        <allowEdit>true</allowEdit>
+        <allowRead>false</allowRead>
+        <modifyAllRecords>true</modifyAllRecords>
+        <object>Loan_Product__c</object>
+        <viewAllRecords>false</viewAllRecords>
+    </objectPermissions>
+</MutingPermissionSet>

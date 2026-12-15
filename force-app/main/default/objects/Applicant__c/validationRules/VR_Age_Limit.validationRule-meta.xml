@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VR_Age_Limit</fullName>
+    <active>true</active>
+    <description>BR-01: age 21 to 60.</description>
+    <errorConditionFormula>AND(NOT(ISBLANK(Age__c)), OR(Age__c &lt; 21, Age__c &gt; 60))</errorConditionFormula>
+    <errorDisplayField>Date_of_Birth__c</errorDisplayField>
+    <errorMessage>Applicant age must be between 21 and 60 years.</errorMessage>
+</ValidationRule>

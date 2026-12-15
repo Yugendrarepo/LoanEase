@@ -1,0 +1,55 @@
+{
+ "records": [
+  {
+   "attributes": {
+    "type": "Loan_Product__c",
+    "referenceId": "P1"
+   },
+   "Name": "Personal Loan",
+   "Product_Type__c": "Personal",
+   "Interest_Rate__c": 12.5,
+   "Min_Amount__c": 50000,
+   "Max_Amount__c": 1500000,
+   "Min_Tenure_Months__c": 12,
+   "Max_Tenure_Months__c": 60,
+   "Approval_Threshold__c": 1000000,
+   "Required_Document_Count__c": 3,
+   "Required_Documents__c": "PAN, Aadhaar, last 3 salary slips",
+   "Active__c": true
+  },
+  {
+   "attributes": {
+    "type": "Loan_Product__c",
+    "referenceId": "P2"
+   },
+   "Name": "Car Loan",
+   "Product_Type__c": "Car",
+   "Interest_Rate__c": 9.5,
+   "Min_Amount__c": 100000,
+   "Max_Amount__c": 2500000,
+   "Min_Tenure_Months__c": 12,
+   "Max_Tenure_Months__c": 84,
+   "Approval_Threshold__c": 1000000,
+   "Required_Document_Count__c": 4,
+   "Required_Documents__c": "PAN, Aadhaar, last 3 salary slips, vehicle quotation",
+   "Active__c": true
+  },
+  {
+   "attributes": {
+    "type": "Loan_Product__c",
+    "referenceId": "P3"
+   },
+   "Name": "Home Loan",
+   "Product_Type__c": "Home",
+   "Interest_Rate__c": 8.75,
+   "Min_Amount__c": 500000,
+   "Max_Amount__c": 7500000,
+   "Min_Tenure_Months__c": 60,
+   "Max_Tenure_Months__c": 240,
+   "Approval_Threshold__c": 1000000,
+   "Required_Document_Count__c": 4,
+   "Required_Documents__c": "PAN, Aadhaar, last 3 salary slips, property papers",
+   "Active__c": true
+  }
+ ]
+}

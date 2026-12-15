@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Is_Open__c</fullName>
+    <description>BR-04 definition of open: any status before Disbursed except Rejected and Withdrawn.</description>
+    <label>Is Open</label>
+    <formula>NOT(OR(ISPICKVAL(Status__c,"Rejected"), ISPICKVAL(Status__c,"Withdrawn"), ISPICKVAL(Status__c,"Disbursed"), ISPICKVAL(Status__c,"Active"), ISPICKVAL(Status__c,"Closed")))</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <type>Checkbox</type>
+</CustomField>

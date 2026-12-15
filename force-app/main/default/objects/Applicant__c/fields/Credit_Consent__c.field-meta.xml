@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Credit_Consent__c</fullName>
+    <description>Applicant consent for credit bureau checks and communications. No credit pull without it (BRD privacy principles).</description>
+    <label>Credit Consent</label>
+    <defaultValue>false</defaultValue>
+    <type>Checkbox</type>
+</CustomField>

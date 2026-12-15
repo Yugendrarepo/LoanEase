@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Has_Open_Case__c</fullName>
+    <description>True while an open complaint Case exists; maintained by the Case flow. Drives the Support Agent restriction rule (BR-42).</description>
+    <label>Has Open Case</label>
+    <defaultValue>false</defaultValue>
+    <type>Checkbox</type>
+</CustomField>

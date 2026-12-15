@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ApprovalProcess xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>false</active>
+    <allowRecall>true</allowRecall>
+    <allowedSubmitters><type>creator</type></allowedSubmitters>
+    <allowedSubmitters><submitter>Loan_Officers_Group</submitter><type>group</type></allowedSubmitters>
+    <description>Two-level approval matrix: Branch Manager of the submitter, then Credit Head above Rs 10 lakh (BR-20 to BR-23).</description>
+    <emailTemplate></emailTemplate>
+    <enableMobileDeviceAccess>false</enableMobileDeviceAccess>
+    <entryCriteria>
+        <criteriaItems><field>Loan_Application__c.Status__c</field><operation>equals</operation><value>Pending Approval</value></criteriaItems>
+        <criteriaItems><field>Loan_Application__c.Documents_Verified__c</field><operation>equals</operation><value>true</value></criteriaItems>
+    </entryCriteria>
+    <finalApprovalActions><action><name>Set_Approved</name><type>FieldUpdate</type></action></finalApprovalActions>
+    <finalApprovalRecordLock>false</finalApprovalRecordLock>
+    <finalRejectionActions><action><name>Set_Rejected</name><type>FieldUpdate</type></action><action><name>Set_Rejection_Reason</name><type>FieldUpdate</type></action></finalRejectionActions>
+    <finalRejectionRecordLock>false</finalRejectionRecordLock>
+    <label>Loan Application Approval</label>
+    <nextAutomatedApprover>
+        <useApproverFieldOfRecordOwner>false</useApproverFieldOfRecordOwner>
+        <userHierarchyField>Manager</userHierarchyField>
+    </nextAutomatedApprover>
+    <processOrder>1</processOrder>
+    <recordEditability>AdminOnly</recordEditability>
+    <showApprovalHistory>true</showApprovalHistory>
+    <approvalStep>
+        <allowDelegate>false</allowDelegate>
+        <assignedApprover>
+            <approver><type>userHierarchyField</type></approver>
+            <whenMultipleApprovers>FirstResponse</whenMultipleApprovers>
+        </assignedApprover>
+        <label>Branch Manager Approval</label>
+        <name>Branch_Manager_Approval</name>
+        <rejectBehavior><type>RejectRequest</type></rejectBehavior>
+    </approvalStep>
+    <approvalStep>
+        <allowDelegate>false</allowDelegate>
+        <entryCriteria>
+            <criteriaItems><field>Loan_Application__c.Requires_Credit_Head_Approval__c</field><operation>equals</operation><value>true</value></criteriaItems>
+        </entryCriteria>
+        <assignedApprover>
+            <approver><name>Credit_Head_Approvals</name><type>queue</type></approver>
+            <whenMultipleApprovers>FirstResponse</whenMultipleApprovers>
+        </assignedApprover>
+        <label>Credit Head Approval</label>
+        <name>Credit_Head_Approval</name>
+        <rejectBehavior><type>RejectRequest</type></rejectBehavior>
+    </approvalStep>
+</ApprovalProcess>

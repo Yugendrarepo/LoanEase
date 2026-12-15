@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VR_Home_Property_Value</fullName>
+    <active>true</active>
+    <description>Property value is needed to apply the LTV rule.</description>
+    <errorConditionFormula>AND(RecordType.DeveloperName = "Home", ISBLANK(Property_Value__c))</errorConditionFormula>
+    <errorDisplayField>Property_Value__c</errorDisplayField>
+    <errorMessage>Property value is required for Home loans.</errorMessage>
+</ValidationRule>

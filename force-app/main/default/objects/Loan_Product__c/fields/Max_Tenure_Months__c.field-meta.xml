@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Max_Tenure_Months__c</fullName>
+    <description>Maximum tenure in months.</description>
+    <label>Maximum Tenure (months)</label>
+    <precision>3</precision>
+    <scale>0</scale>
+    <required>true</required>
+    <type>Number</type>
+</CustomField>

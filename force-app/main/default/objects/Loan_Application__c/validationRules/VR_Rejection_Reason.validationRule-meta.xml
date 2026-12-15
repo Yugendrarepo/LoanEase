@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VR_Rejection_Reason</fullName>
+    <active>true</active>
+    <description>BR-21: rejected applications must carry a reason. Flows and approval final actions set it on the status change.</description>
+    <errorConditionFormula>AND(NOT(ISNEW()), NOT(ISCHANGED(Status__c)), ISPICKVAL(Status__c,"Rejected"), ISBLANK(Rejection_Reason__c))</errorConditionFormula>
+    <errorDisplayField>Rejection_Reason__c</errorDisplayField>
+    <errorMessage>A rejection reason is required.</errorMessage>
+</ValidationRule>

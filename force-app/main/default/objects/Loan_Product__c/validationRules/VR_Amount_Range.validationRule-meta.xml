@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VR_Amount_Range</fullName>
+    <active>true</active>
+    <description>Sanity check on product limits.</description>
+    <errorConditionFormula>Max_Amount__c &lt; Min_Amount__c</errorConditionFormula>
+    <errorDisplayField>Max_Amount__c</errorDisplayField>
+    <errorMessage>Maximum amount must not be below the minimum amount.</errorMessage>
+</ValidationRule>

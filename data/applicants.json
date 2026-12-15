@@ -1,0 +1,49 @@
+{
+ "records": [
+  {
+   "attributes": {
+    "type": "Applicant__c",
+    "referenceId": "A1"
+   },
+   "Name": "Ravi Kumar",
+   "Email__c": "ravi.kumar@example.com",
+   "Mobile__c": "9876500001",
+   "Date_of_Birth__c": "1997-04-12",
+   "PAN_Number__c": "ABCDE1234F",
+   "Monthly_Income__c": 60000,
+   "City__c": "Chennai",
+   "State__c": "Tamil Nadu",
+   "Credit_Consent__c": true
+  },
+  {
+   "attributes": {
+    "type": "Applicant__c",
+    "referenceId": "A2"
+   },
+   "Name": "Meena Iyer",
+   "Email__c": "meena.iyer@example.com",
+   "Mobile__c": "9876500002",
+   "Date_of_Birth__c": "1990-09-03",
+   "PAN_Number__c": "FGHIJ5678K",
+   "Monthly_Income__c": 30000,
+   "City__c": "Bengaluru",
+   "State__c": "Karnataka",
+   "Credit_Consent__c": true
+  },
+  {
+   "attributes": {
+    "type": "Applicant__c",
+    "referenceId": "A3"
+   },
+   "Name": "Zubin Shah",
+   "Email__c": "zubin.shah@example.com",
+   "Mobile__c": "9876500003",
+   "Date_of_Birth__c": "1985-01-20",
+   "PAN_Number__c": "ZABCD1234E",
+   "Monthly_Income__c": 45000,
+   "City__c": "Mumbai",
+   "State__c": "Maharashtra",
+   "Credit_Consent__c": true
+  }
+ ]
+}

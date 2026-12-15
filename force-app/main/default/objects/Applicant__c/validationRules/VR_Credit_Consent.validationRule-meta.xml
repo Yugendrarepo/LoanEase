@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VR_Credit_Consent</fullName>
+    <active>true</active>
+    <description>Consent is mandatory (BRD privacy principles).</description>
+    <errorConditionFormula>NOT(Credit_Consent__c)</errorConditionFormula>
+    <errorDisplayField>Credit_Consent__c</errorDisplayField>
+    <errorMessage>Consent for credit checks is required.</errorMessage>
+</ValidationRule>

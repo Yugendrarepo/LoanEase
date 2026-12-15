@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>TAT_Days__c</fullName>
+    <description>Turnaround time in days from Submitted to Approved (KPI definition).</description>
+    <label>TAT (days)</label>
+    <formula>IF(AND(NOT(ISBLANK(Approved_Date__c)), NOT(ISBLANK(Submitted_Date__c))), Approved_Date__c - Submitted_Date__c, null)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <precision>6</precision>
+    <scale>1</scale>
+    <type>Number</type>
+</CustomField>

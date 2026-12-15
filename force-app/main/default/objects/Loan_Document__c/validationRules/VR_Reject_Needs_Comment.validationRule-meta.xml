@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VR_Reject_Needs_Comment</fullName>
+    <active>true</active>
+    <description>Applicant is told the reason for re-upload (BP-03 step 4).</description>
+    <errorConditionFormula>AND(ISPICKVAL(Status__c,"Rejected"), ISBLANK(Reviewer_Comment__c))</errorConditionFormula>
+    <errorDisplayField>Reviewer_Comment__c</errorDisplayField>
+    <errorMessage>Add a comment explaining why the document was rejected.</errorMessage>
+</ValidationRule>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Status__c</fullName>
+    <description>Verification status set by the Loan Officer.</description>
+    <label>Status</label>
+    <required>true</required>
+    <type>Picklist</type>
+    <valueSet>
+      <restricted>true</restricted>
+      <valueSetDefinition>
+        <sorted>false</sorted>
+        <value>
+          <fullName>Uploaded</fullName>
+          <default>true</default>
+          <label>Uploaded</label>
+        </value>
+        <value>
+          <fullName>Verified</fullName>
+          <default>false</default>
+          <label>Verified</label>
+        </value>
+        <value>
+          <fullName>Rejected</fullName>
+          <default>false</default>
+          <label>Rejected</label>
+        </value>
+      </valueSetDefinition>
+    </valueSet>
+</CustomField>

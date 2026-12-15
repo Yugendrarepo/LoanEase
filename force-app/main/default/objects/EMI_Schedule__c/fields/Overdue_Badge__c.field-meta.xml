@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Overdue_Badge__c</fullName>
+    <description>Text badge so overdue rows do not rely on colour alone (accessibility).</description>
+    <label>Overdue Flag</label>
+    <formula>IF(ISPICKVAL(Status__c,"Overdue"), "Overdue", "")</formula>
+    <type>Text</type>
+</CustomField>

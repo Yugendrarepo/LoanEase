@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>EMI_Amount__c</fullName>
+    <description>Reducing-balance EMI (BR-30), rounded to the rupee. Matches the worked example: 5,00,000 at 12% for 36 months = 16,607.</description>
+    <label>EMI Amount</label>
+    <formula>IF(OR(ISBLANK(Loan_Amount__c), ISBLANK(Tenure_Months__c), Tenure_Months__c = 0), 0, IF(Interest_Rate__c = 0, ROUND(Loan_Amount__c / Tenure_Months__c, 0), ROUND(Loan_Amount__c * (Interest_Rate__c / 12) * ((1 + Interest_Rate__c / 12) ^ Tenure_Months__c) / (((1 + Interest_Rate__c / 12) ^ Tenure_Months__c) - 1), 0)))</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <precision>14</precision>
+    <scale>0</scale>
+    <type>Currency</type>
+</CustomField>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VR_Tenure_Range</fullName>
+    <active>true</active>
+    <description>Sanity check on product limits.</description>
+    <errorConditionFormula>Max_Tenure_Months__c &lt; Min_Tenure_Months__c</errorConditionFormula>
+    <errorDisplayField>Max_Tenure_Months__c</errorDisplayField>
+    <errorMessage>Maximum tenure must not be below the minimum tenure.</errorMessage>
+</ValidationRule>

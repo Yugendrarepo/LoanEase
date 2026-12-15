@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Complaint_Reason__c</fullName>
+    <description>Reason chosen on the portal complaint form (BP-10).</description>
+    <label>Complaint Reason</label>
+    <type>Picklist</type>
+    <valueSet>
+      <restricted>true</restricted>
+      <valueSetDefinition>
+        <sorted>false</sorted>
+        <value>
+          <fullName>Wrong EMI</fullName>
+          <default>false</default>
+          <label>Wrong EMI</label>
+        </value>
+        <value>
+          <fullName>Payment not reflected</fullName>
+          <default>false</default>
+          <label>Payment not reflected</label>
+        </value>
+        <value>
+          <fullName>Document issue</fullName>
+          <default>false</default>
+          <label>Document issue</label>
+        </value>
+        <value>
+          <fullName>Staff behaviour</fullName>
+          <default>false</default>
+          <label>Staff behaviour</label>
+        </value>
+        <value>
+          <fullName>Other</fullName>
+          <default>false</default>
+          <label>Other</label>
+        </value>
+      </valueSetDefinition>
+    </valueSet>
+</CustomField>

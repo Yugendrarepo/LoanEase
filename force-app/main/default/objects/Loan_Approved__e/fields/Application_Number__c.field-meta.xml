@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Application_Number__c</fullName>
+    <description>LA-0000 number shown in the officer toast.</description>
+    <label>Application Number</label>
+    <length>20</length>
+    <type>Text</type>
+</CustomField>

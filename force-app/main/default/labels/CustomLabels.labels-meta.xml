@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomLabels xmlns="http://soap.sforce.com/2006/04/metadata">
+    <labels>
+        <fullName>Msg_PAN_Already_Registered</fullName>
+        <categories>LoanEase</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>PAN duplicate message (US-02)</shortDescription>
+        <value>This PAN is already registered. Please sign in.</value>
+    </labels>
+    <labels>
+        <fullName>Msg_Duplicate_Application</fullName>
+        <categories>LoanEase</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Duplicate open application (BR-04)</shortDescription>
+        <value>You already have an open application for this product.</value>
+    </labels>
+    <labels>
+        <fullName>Msg_Amount_Out_Of_Range</fullName>
+        <categories>LoanEase</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>BR-05</shortDescription>
+        <value>The amount is outside the limits for this product.</value>
+    </labels>
+    <labels>
+        <fullName>Msg_Tenure_Out_Of_Range</fullName>
+        <categories>LoanEase</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>BR-05</shortDescription>
+        <value>The tenure is outside the limits for this product.</value>
+    </labels>
+    <labels>
+        <fullName>Msg_Credit_Score_Below_Minimum</fullName>
+        <categories>LoanEase</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Auto-reject reason (BR-10)</shortDescription>
+        <value>Credit score below minimum</value>
+    </labels>
+    <labels>
+        <fullName>Msg_FOIR_Too_High</fullName>
+        <categories>LoanEase</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>BR-12</shortDescription>
+        <value>FOIR is above 50%. This application cannot be submitted for approval.</value>
+    </labels>
+    <labels>
+        <fullName>Msg_Generic_Error</fullName>
+        <categories>LoanEase</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Friendly error, details go to Integration_Log__c (NFR-05)</shortDescription>
+        <value>Something went wrong. Please try again or contact support.</value>
+    </labels>
+    <labels>
+        <fullName>Msg_Credit_Check_Failed</fullName>
+        <categories>LoanEase</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>BR-13 officer notification</shortDescription>
+        <value>The credit check could not be completed. You can re-run it from the record page.</value>
+    </labels>
+    <labels>
+        <fullName>Msg_KYC_Service_Error</fullName>
+        <categories>LoanEase</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>US-14 friendly error</shortDescription>
+        <value>The KYC service is not available right now. Please try again later.</value>
+    </labels>
+    <labels>
+        <fullName>Msg_AI_Disclaimer</fullName>
+        <categories>LoanEase</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>AI output label (AI guardrails)</shortDescription>
+        <value>AI-generated, review before use</value>
+    </labels>
+    <labels>
+        <fullName>Msg_Registration_Success</fullName>
+        <categories>LoanEase</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Registration (US-01)</shortDescription>
+        <value>Welcome to LoanEase. Your account has been created.</value>
+    </labels>
+    <labels>
+        <fullName>Msg_Withdraw_Confirm</fullName>
+        <categories>LoanEase</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Withdraw screen flow (FR-11)</shortDescription>
+        <value>Are you sure you want to withdraw this application?</value>
+    </labels>
+    <labels>
+        <fullName>Msg_Withdraw_Not_Allowed</fullName>
+        <categories>LoanEase</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>FR-11 after approval</shortDescription>
+        <value>This application can no longer be withdrawn.</value>
+    </labels>
+    <labels>
+        <fullName>Msg_Consent_Required</fullName>
+        <categories>LoanEase</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Consent checkbox</shortDescription>
+        <value>Consent for credit checks is required.</value>
+    </labels>
+    <labels>
+        <fullName>Msg_Payment_Exceeds_EMI</fullName>
+        <categories>LoanEase</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Payment validation</shortDescription>
+        <value>The payment exceeds the EMI amount due.</value>
+    </labels>
+</CustomLabels>

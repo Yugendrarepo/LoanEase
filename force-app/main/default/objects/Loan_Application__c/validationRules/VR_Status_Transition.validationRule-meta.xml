@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VR_Status_Transition</fullName>
+    <active>true</active>
+    <description>Blocks any status transition not in the BRD status transition table. Rejected, Withdrawn and Closed are final.</description>
+    <errorConditionFormula>AND(NOT(ISNEW()), ISCHANGED(Status__c), NOT(OR(
+AND(ISPICKVAL(PRIORVALUE(Status__c),"Draft"),ISPICKVAL(Status__c,"Submitted")),
+AND(ISPICKVAL(PRIORVALUE(Status__c),"Submitted"),ISPICKVAL(Status__c,"Document Verification")),
+AND(OR(ISPICKVAL(PRIORVALUE(Status__c),"Submitted"),ISPICKVAL(PRIORVALUE(Status__c),"Document Verification")),ISPICKVAL(Status__c,"On Hold")),
+AND(ISPICKVAL(PRIORVALUE(Status__c),"On Hold"),ISPICKVAL(Status__c,"Document Verification")),
+AND(ISPICKVAL(PRIORVALUE(Status__c),"Document Verification"),ISPICKVAL(Status__c,"Credit Check")),
+AND(ISPICKVAL(PRIORVALUE(Status__c),"Credit Check"),ISPICKVAL(Status__c,"Rejected")),
+AND(ISPICKVAL(PRIORVALUE(Status__c),"Credit Check"),ISPICKVAL(Status__c,"Pending Approval")),
+AND(ISPICKVAL(PRIORVALUE(Status__c),"Pending Approval"),ISPICKVAL(Status__c,"Credit Check")),
+AND(ISPICKVAL(PRIORVALUE(Status__c),"Pending Approval"),OR(ISPICKVAL(Status__c,"Approved"),ISPICKVAL(Status__c,"Rejected"))),
+AND(ISPICKVAL(PRIORVALUE(Status__c),"Approved"),ISPICKVAL(Status__c,"Disbursed")),
+AND(ISPICKVAL(PRIORVALUE(Status__c),"Disbursed"),ISPICKVAL(Status__c,"Active")),
+AND(ISPICKVAL(PRIORVALUE(Status__c),"Active"),ISPICKVAL(Status__c,"Closed")),
+AND(OR(ISPICKVAL(PRIORVALUE(Status__c),"Draft"),ISPICKVAL(PRIORVALUE(Status__c),"Submitted"),ISPICKVAL(PRIORVALUE(Status__c),"Document Verification"),ISPICKVAL(PRIORVALUE(Status__c),"On Hold"),ISPICKVAL(PRIORVALUE(Status__c),"Credit Check"),ISPICKVAL(PRIORVALUE(Status__c),"Pending Approval")),ISPICKVAL(Status__c,"Withdrawn"))
+)))</errorConditionFormula>
+    <errorDisplayField>Status__c</errorDisplayField>
+    <errorMessage>This status change is not allowed. Check the lifecycle transitions.</errorMessage>
+</ValidationRule>

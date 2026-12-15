@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Integration_Name__c</fullName>
+    <description>Which integration pattern produced this row (INT-01 to INT-09).</description>
+    <label>Integration</label>
+    <type>Picklist</type>
+    <valueSet>
+      <restricted>false</restricted>
+      <valueSetDefinition>
+        <sorted>false</sorted>
+        <value>
+          <fullName>Credit Bureau</fullName>
+          <default>false</default>
+          <label>Credit Bureau</label>
+        </value>
+        <value>
+          <fullName>KYC</fullName>
+          <default>false</default>
+          <label>KYC</label>
+        </value>
+        <value>
+          <fullName>Rates Feed</fullName>
+          <default>false</default>
+          <label>Rates Feed</label>
+        </value>
+        <value>
+          <fullName>Partner API</fullName>
+          <default>false</default>
+          <label>Partner API</label>
+        </value>
+        <value>
+          <fullName>CDC Sync</fullName>
+          <default>false</default>
+          <label>CDC Sync</label>
+        </value>
+        <value>
+          <fullName>Platform Event</fullName>
+          <default>false</default>
+          <label>Platform Event</label>
+        </value>
+      </valueSetDefinition>
+    </valueSet>
+</CustomField>

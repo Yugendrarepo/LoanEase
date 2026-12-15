@@ -1,0 +1,1778 @@
+LoanEase – Business Requirements
+Document (BRD)
+​Dec 9, 2026  ·  ​Yugi
+LoanEase digitises the full retail lending lifecycle for a fictional lender, LoanEase Finance:
+an applicant applies online, the lender verifies KYC and credit, approves by amount,
+disburses, collects EMIs and closes the loan, all on Salesforce. This document is the
+business view of that system. It says what the business needs and why; the technical
+specification says how each requirement is built, using the same FR IDs.
+Document control
+This BRD is version 1.0, written for the 20-day build (Dec 10–29, 2026) and owned by the
+solo developer acting as business analyst, admin and developer.
+Item                    Detail
+Document                LoanEase Business Requirements Document
+                        (BRD)
+Version                 1.0 (baseline before build)
+Status                  Draft for build
+Audience                Hiring managers and interviewers, the developer,
+                        reviewers of the GitHub repo
+Companion documents     Requirements specification (FR, NFR, INT IDs,
+                        objects, classes, build plan), Business flow tab
+                        (swimlane diagram), Session notes tab (decision
+                        log)
+ID conventions          BP = business process, BR = business rule, US =
+                        user story, FR = functional requirement, NFR =
+                        non-functional requirement, INT = integration, UAT
+                        = test scenario
+Change rule             A scope change is logged in the Session notes
+                        decision log and reflected here and in the spec on
+                        the same day
+How to use it in interviews. Walk the interviewer through section "End-to-end loan
+lifecycle" first, then pick any stage and go down to its business rules, user stories and the
+Salesforce feature behind them.
+                                                                                                1 / 54
+Business context
+LoanEase Finance is a fictional mid-sized lender with branches in North and South regions
+that offers Personal, Home and Car loans to salaried and self-employed individuals. Today
+it runs lending on spreadsheets, email and paper files, which makes it slow, error-prone
+and impossible to audit.
+Current state and pain points
+#   Pain point today            Business impact              How LoanEase fixes it
+P1  Applications arrive by      Lost applications, typing    Online portal wizard
+    email and walk-in forms     errors, no single status     writes straight into
+    and are re-keyed into       view                         Salesforce (FR-05)
+    spreadsheets
+P2  Applicants phone the        Officer time lost on calls,  Portal "My Applications"
+    branch to ask for status    poor customer                with live status and Path
+                                experience                   (FR-01, FR-05)
+P3  Documents are emailed as    Missing documents found      Document checklist per
+    attachments and checked     late; files scattered        product and verification
+    by eye                      across inboxes               flow (FR-12, FR-13, FR-15)
+P4  Credit scores are pulled    1–2 days added per           Automatic bureau call
+    manually from a bureau      application; no record of    with logged request and
+    website                     the score used               response (FR-16, FR-17)
+P5  Approvals happen over       Compliance risk;             Multi-step approval
+    email with no audit trail   approvers cannot see         process with history (FR-22
+                                pending work                   , FR-23)
+P6  Duplicate applicants and    Double exposure to the       PAN uniqueness and
+    duplicate open              same borrower                duplicate-application
+    applications                                             trigger (FR-02, FR-08)
+P7  EMI schedules are built in  Wrong dates and              Batch-generated EMI
+    Excel after disbursement    amounts; missed overdue      schedule and nightly
+                                EMIs spotted weeks late      overdue job (FR-27, FR-28
+                                                               )
+P8  Managers get a weekly       No real-time view of         Reports and a dynamic
+    spreadsheet of numbers      pipeline, risk or overdue    manager dashboard (FR-33
+                                exposure                       )
+                                                                                           2 / 54
+#         Pain point today         Business impact                 How LoanEase fixes it
+P9        Complaints come by       Complaints forgotten, no        Cases with queue,
+          phone and email with no  SLA                             assignment and escalation
+          tracking                                                 (FR-32)
+Business goals
+1. Faster decisions. Cut the time from complete application to decision from about 7
+    working days to 2.
+2. Lower credit risk. Apply every eligibility and credit rule automatically, with no manual
+    override outside the approval process.
+3. Full auditability. Every status change, approval, credit pull and API call is recorded and
+    reportable.
+4. Self-service. Applicants apply, upload documents, track status, see EMIs and raise
+    complaints without calling the branch.
+5. Early collections. Overdue EMIs are flagged the night after the due date, not weeks
+    later.
+Target KPIs
+These targets describe the business outcome the system is designed for. In the POC they
+are demonstrated with sample data on the manager dashboard, not measured on real
+traffic.
+KPI                                Definition                                Target
+Turnaround time (TAT)              Working days from Submitted to            2 days or less
+                                   Approved or Rejected
+Straight-through credit check      Share of applications whose credit        95% or more
+                                   check runs with no manual step
+Approval rate                      Approved ÷ (Approved + Rejected)          Tracked, no
+                                                                             target
+Document completeness on           Share of applications with all documents  70% or more
+first upload                       verified without a re-upload request
+Overdue ratio                      Overdue EMIs ÷ EMIs due in the month      Under 5%
+Complaint SLA                      Share of Cases closed within 48 hours     90% or more
+                                                                                               3 / 54
+KPI                       Definition                                       Target
+Integration success rate  Successful callouts ÷ all callouts, from         98% or more
+                          Integration_Log__c
+Scope
+LoanEase covers three retail loan products for individual borrowers, from first enquiry to
+loan closure, on Sales Cloud with Experience Cloud for applicants and basic Service Cloud
+for complaints. Everything below "In scope" is built in the 20 days; "Optional" items are
+only built in the buffer (Dec 30 – Jan 4) if time allows.
+In scope
+Area                      What is included                                 Spec reference
+Applicant onboarding      Portal self-registration, applicant profile,     FR-01 to FR-04
+                          PAN de-duplication, eligibility checks,
+                          profile change sync
+Loan application          4-step wizard, product configuration, live       FR-05 to FR-11
+                          EMI estimate, duplicate block, auto-
+                          assignment, partner API, withdrawal
+Documents and KYC         Product-based document checklist, upload,        FR-12 to FR-15
+                          verification, PAN/KYC API check, auto-hold
+                          for missing documents
+Credit assessment         Bureau score callout, logging, retries, re-run,  FR-16 to FR-21
+                          auto-reject below 600, FOIR rule
+Approval                  Two-level approval matrix, approval history,     FR-22 to FR-26
+                          approval event, live toast, officer Kanban
+Disbursement and          Loan Account creation, EMI schedule,             FR-27 to FR-31
+servicing                 overdue marking, reminders, payment
+                          posting, auto-closure, nightly rate sync
+Service, reporting, AI    Complaint Cases with escalation, reports         FR-32 to FR-34
+                          and dashboard, AI summary, Agentforce
+                          assistant
+Platform                  Security model, integration patterns INT-01      NFR-01 to NFR-07
+                          to INT-09, CI/CD, tests, documentation
+                                                                                            4 / 54
+Out of scope
+Real money movement, bank account validation or a real payment gateway (payments
+are recorded manually by Operations).
+Real credit bureau or government KYC access (all external systems are mock APIs).
+Business, corporate, gold or two-wheeler loans; co-lending; loan top-ups and
+restructuring.
+Prepayment and foreclosure charges, penal interest calculation and GST on fees.
+Native mobile apps (the portal is responsive in a mobile browser).
+Legal recovery, write-off accounting and integration with a core banking or general
+ledger system.
+Optional scope (not yet confirmed)
+These extend the in-scope Service Cloud and overdue features. They are detailed in the
+"Optional scope" section and need Yugi's go-ahead before they are added to the build
+plan.
+Service Cloud add-ons: Omni-Channel routing, Knowledge articles for applicant FAQs,
+an entitlement with full SLA milestones, and a post-resolution survey.
+Collections extensions: days-past-due (DPD) buckets, a collections queue and work
+list, promise-to-pay tracking and escalation to a collections manager.
+Assumptions
+One applicant per application; guarantors are optional and use the junction object.
+Currency is Indian Rupees (₹) and all amounts are whole rupees; 1 lakh = ₹1,00,000.
+Interest is fixed for the tenure and calculated on a reducing balance with monthly
+EMIs.
+Disbursement is a single full disbursement (no tranches).
+Working days exclude Sundays only; holidays are ignored in the POC.
+Sample product parameters in this document are illustrative and live in Custom
+Metadata, so they can change without code.
+Constraints
+Org: one Salesforce Developer Edition org with about 5 MB of data storage and a
+handful of Experience Cloud licences.
+Time: 20 build days at 5–6 hours a day, one developer.
+Cost: free tools only (Developer Edition, Postman mock server or a small Node.js app,
+GitHub Actions free tier).
+                                                                                        5 / 54
+AI: Agentforce requests in Developer Edition are limited, so AI features are tested in
+short sessions.
+Stakeholders and personas
+Nine personas use LoanEase: two external (applicant and guarantor), six internal and one
+system user. Each persona maps to a Salesforce user type and a permission set, so the
+persona list is also the access design.
+Persona         Goal            Pain today     What they do    Main screens     Licence and access
+                                               in LoanEase
+Applicant       Get a loan      Repeated       Registers,      Portal: Apply    Customer Community
+(Ravi, 29,      quickly and     branch         applies,        wizard,          user; sharing sets
+salaried)       know where      visits, no     uploads         Documents,
+                it stands       status         documents,      My
+                                               withdraws,      Applications,
+                                               views EMI       My Loans,
+                                               schedule,       Support
+                                               raises
+                                               complaints
+Guarantor (an   See the loan    No visibility  Reads the       Portal: My       Customer Community
+existing        they back                      guaranteed      Applications     user; Apex managed
+applicant)                                     application     (read only)      sharing
+Loan Officer    Move many       Chasing        Reviews         Loan             Salesforce licence;
+(Priya)         applications    documents      applications,   Application      Loan_Officer
+                to decision     and scores     verifies        record page,     permission set
+                fast            by email       documents, re-  Kanban,
+                                               runs credit     applicant
+                                               checks,         search, utility
+                                               submits for     bar toasts
+                                               approval,
+                                               works the
+                                               Kanban
+Branch          Approve         No pipeline    Approves step   Approval         Branch_Manager_PSG
+Manager         good loans      view;          1, monitors     requests,        (Loan_Officer +
+(Arjun, North)  and keep the    approvals in   team pipeline   manager          Loan_Approver, delete
+                team            email          and TAT         dashboard        muted)
+                productive
+Credit Head     Control risk    Large loans    Approves step   Approval         Loan_Approver; top of
+(Meera)         on large loans  approved       2 (above ₹10    requests, risk   role hierarchy; public
+                and set rates   without        lakh), reviews  dashboard        group for ₹10 lakh+
+                                central        risk mix, owns                   sharing
+                                review         product rates
+                                                                                                        6 / 54
+Persona        Goal          Pain today     What they do    Main screens      Licence and access
+                                            in LoanEase
+Operations /   Disburse      Manual EMI     Disburses,      Loan Account      Disbursement_Ops
+Disbursement   approved      sheets         records         page, Record      permission set; North
+(Kiran)        loans and                    payments,       Payment           Ops queue
+               post                         receives        action, Ops
+               payments                     overdue         tasks
+               accurately                   summary
+Support Agent  Resolve       Complaints     Works           Service           Support_Agent
+(Sana)         complaints    lost in email  complaint       Console, Case     permission set;
+               within SLA                   Cases; sees     page              restriction rule; FLS
+                                            only Loan
+                                            Accounts with
+                                            an open Case
+                                            and no income,
+                                            PAN or score
+System         Keep the app  Changes        Manages         Setup, VS         LoanEase_Admin
+Administrator  configured    made           users,          Code, GitHub
+               and           directly in    metadata,
+               deployable    production     deployments,
+                                            Custom
+                                            Metadata
+                                            values
+Integration    Let partner   No API         Creates         None (API         API Only user;
+User (system)  apps and                     applications    only)             LoanEase_Integration;
+               external                     through the                       Connected App with
+               systems talk                 REST API                          OAuth 2.0
+               to LoanEase
+Other stakeholders
+Stakeholder                                 Interest
+Partner DSA (direct selling agent) app      Submits applications through the inbound API and
+                                            checks their status
+Credit bureau (mock)                        Returns a credit score for a PAN
+KYC provider (mock)                         Confirms PAN validity and name match
+Rates provider (mock)                       Publishes current interest rates per product
+Compliance and audit                        Needs status, amount and rate history plus
+                                            approval trail
+                                                                                                     7 / 54
+End-to-end loan lifecycle
+A loan passes through seven stages and three gates: documents verified, credit score of
+600 or more with FOIR of 50% or less, and approval at every required level. Only after all
+three does money move. The target end-to-end time from a complete application to
+disbursement is 3 working days.
+loan lifecycle · 7 stages, 3 gates
+                                                                                            8 / 54
+Read top to bottom. Missing documents park the application On Hold until they arrive;
+failing the credit gate or any approval ends it as Rejected. Before approval the applicant
+can also withdraw at any stage. After disbursement, a missed EMI turns Overdue until it is
+paid.
+Stages at a glance
+#          Stage            Main actor       Status values      Gate to leave the      Target time
+                                                                stage
+1          Register and     Applicant,       Draft, Submitted   All mandatory fields   Same day
+           apply            partner app                         valid; no duplicate
+                                                                open application
+2          Documents and    Applicant, Loan  Document           Every required         1 working day
+           KYC              Officer          Verification, On   document Verified;     after upload
+                                             Hold               PAN KYC passed
+3          Credit           System, Loan     Credit Check       Score 600 or more;     Under 5
+           assessment       Officer                             FOIR 50% or less       minutes
+                                                                                       (automatic)
+4          Approval         Branch           Pending Approval,  Approved at every      1 working day
+                            Manager, Credit  Approved,          required level
+                            Head             Rejected
+5          Disbursement     Operations       Disbursed          Loan Account and       1 working day
+                                                                EMI schedule created   after approval
+6          EMI servicing    Applicant,       Active (EMI: Due,  All EMIs paid          Loan tenure
+           and collections  Operations,      Paid, Overdue)                            (12–240
+                            System                                                     months)
+7          Closure          System           Closed             Outstanding principal  Same day as
+                                                                is zero                last payment
+Customer service runs alongside every stage: an applicant can raise a complaint Case at
+any point, and a Support Agent handles it within the SLA. The detailed swimlane view of
+who acts at each step is in the Business flow tab of the spec.
+Detailed business processes
+Each stage of the lifecycle is one business process (BP). For each, this section gives the
+trigger, the actors, the steps in order, the exceptions and the output, with the FR IDs that
+build it.
+                                                                                                       9 / 54
+BP-01 Applicant registration and onboarding
+Trigger: a visitor clicks Register on the portal. Actors: Applicant, System. Output: an
+active portal user linked to a Contact and an Applicant__c record. Built by: FR-01 to FR-04.
+1. A guest visitor browses the three loan products and their headline rates on the public
+portal home page.
+2. The visitor registers with name, email, mobile, date of birth, PAN, monthly income and
+address.
+3. The system normalises PAN to upper case and checks its format (AAAAA9999A).
+4. The system checks age (21–60) and income (at least ₹15,000 a month).
+5. The system checks PAN uniqueness. If the PAN already exists, it shows a message to
+sign in instead of creating a duplicate.
+6. The system creates the Contact, the portal User and the Applicant record, in separate
+transactions to avoid mixed DML.
+7. The applicant receives a welcome email and lands on "My Applications".
+8. Later, when the applicant updates address or income, the change is published
+through Change Data Capture to downstream systems.
+Exceptions: invalid PAN format, age out of range or low income stops registration with a
+clear message; a duplicate PAN shows the existing-account path.
+BP-02 Loan application capture
+Trigger: an applicant starts "Apply" on the portal, or a partner app posts to the API.
+Actors: Applicant, Partner app, System, Loan Officer. Output: a Submitted
+Loan_Application__c assigned to an officer. Built by: FR-05 to FR-11.
+1. The applicant picks a product (Personal, Home or Car).
+2. The applicant chooses amount and tenure with sliders; the EMI, total interest and
+total payable update live.
+3. The applicant enters employment details (type, employer, years employed) and, for
+Home loans, the property value.
+4. The applicant reviews and submits. The application is saved as Submitted with the
+product's record type.
+5. The system copies the interest rate and limits from the product configuration and
+validates amount and tenure.
+6. The system blocks the save if the applicant already has an open application for the
+same product.
+7. The system assigns the application to the Loan Officer with the fewest open
+applications and notifies them.
+                                                                                              10 / 54
+8. The applicant receives the "Application Received" email with the application number
+(LA-0001 format).
+Alternate path (partner): the partner app calls the inbound REST API with the applicant's
+PAN and loan details. The API returns 201 with the application number, 400 for invalid
+input, 409 for a duplicate open application. The partner can later call GET to read the
+status.
+Exceptions: amount or tenure outside product limits; duplicate open application; Home
+loan above 80% of property value. Withdrawal: before approval, the applicant can
+withdraw from the portal; status becomes Withdrawn and no further automation runs.
+BP-03 Document collection and KYC
+Trigger: the application reaches Submitted. Actors: Applicant, Loan Officer, KYC provider.
+Output: Documents_Verified__c = true and status Credit Check. Built by: FR-12 to FR-15.
+1. The portal shows the required document checklist for the product (see BR-08).
+2. The applicant uploads each file; a Loan_Document__c record is created per document
+with status Uploaded.
+3. The officer moves the application to Document Verification and reviews each file,
+marking it Verified or Rejected with a comment.
+4. A rejected document notifies the applicant to re-upload.
+5. The officer runs the PAN KYC check from the Applicant page; the KYC API returns
+validity and name match.
+6. When every required document is Verified, the system sets Documents_Verified__c
+and moves the status to Credit Check.
+Exceptions: if required documents are still missing 7 days after submission, a nightly job
+sets status On Hold and emails the applicant; uploading the missing documents returns it
+to Document Verification. A failed KYC name match stops the application at Document
+Verification until the officer resolves it.
+BP-04 Credit assessment
+Trigger: status changes to Credit Check. Actors: System, Credit bureau, Loan Officer.
+Output: Credit_Check__c record, Credit_Score__c and Risk_Category__c on the
+application. Built by: FR-16 to FR-21.
+1. The system queues an asynchronous call to the credit bureau with the applicant's
+PAN.
+2. The bureau returns score and number of active loans; the system stores a
+Credit_Check__c record and copies the score to the application.
+                                                                                            11 / 54
+3. Every request and response is written to Integration_Log__c.
+4. The risk category is derived: Low (750+), Medium (650–749), High (below 650).
+5. Scores below 600 auto-reject the application with the reason "Credit score below
+minimum".
+6. The officer checks FOIR (all EMIs ÷ monthly income). Above 50% the application
+cannot be submitted for approval.
+7. The officer can generate an AI summary and re-run the credit check from the record
+page if needed.
+8. The officer submits for approval; status becomes Pending Approval.
+Exceptions: a failed or timed-out callout retries up to 3 times automatically, then sends
+the officer a "Credit Check Failed" notification; the officer can re-run it manually.
+BP-05 Underwriting and approval
+Trigger: the officer submits for approval. Actors: Loan Officer, Branch Manager, Credit
+Head. Output: status Approved or Rejected, approval history, Loan_Approved__e event.
+Built by: FR-22 to FR-26.
+1. Entry check: status Pending Approval, documents verified, FOIR 50% or less. The
+record is locked for editing.
+2. Step 1: the officer's Branch Manager reviews the application, AI summary, credit
+check and documents, then approves or rejects with comments.
+3. Step 2 (only if Loan_Amount__c is above ₹10 lakh): the Credit Head reviews and
+approves or rejects. These applications are also shared read-only with the Credit
+Head group from the moment they are created.
+4. On final approval: status Approved, Approved_Date__c stamped, approval email to
+the applicant, Loan_Approved__e published.
+5. Subscribers react to the event: Operations gets a disbursement task, an audit record
+is written, and the officer sees a live toast.
+6. On rejection at any step: status Rejected, the record is unlocked so the officer adds a
+mandatory rejection reason, and the applicant receives the rejection email.
+Exceptions: the submitting officer can recall a pending request. After approval, amount
+and tenure are locked; a change needs a new application.
+BP-06 Sanction and disbursement
+Trigger: Operations opens the disbursement task. Actors: Operations, System. Output:
+Loan_Account__c in Active status and the full EMI_Schedule__c. Built by: FR-27.
+                                                                                            12 / 54
+1. Operations confirms the approved amount, rate and tenure, and the applicant's bank
+details on file (no real transfer in the POC).
+2. Operations sets the application status to Disbursed and enters the disbursement
+date.
+3. The system creates one Loan_Account__c (one per application) with
+Outstanding_Principal__c equal to the loan amount.
+4. A batch job generates one EMI row per month: due date, EMI amount, principal
+component, interest component, status Due. The first EMI is due one month after
+disbursement.
+5. The loan account becomes Active and the applicant sees the schedule under "My
+Loans".
+Exceptions: an application that is not Approved cannot be set to Disbursed. A second
+Loan Account for the same application is blocked by the unique lookup.
+BP-07 EMI servicing and payments
+Trigger: each EMI due date and each payment received. Actors: Applicant, Operations,
+System. Output: updated EMI status and outstanding principal. Built by: FR-29 to FR-31.
+1. Three days before each due date, the applicant receives an EMI reminder email.
+2. Operations records a payment against the EMI with amount, date and mode (UPI,
+NACH, cheque or cash).
+3. The system marks the EMI Paid, reduces Outstanding_Principal__c by the principal
+component and rolls the amount into Total_Paid__c.
+4. Payment processing locks the loan account row (FOR UPDATE) so two payments
+cannot update it at once.
+5. Every night the system refreshes product interest rates from the rates feed. New
+rates apply only to new applications, never to running loans.
+Exceptions: a payment deleted by mistake reverses the EMI to Due and restores the
+principal. Partial payments leave the EMI Due (see BR-35).
+BP-08 Overdue tracking and collections
+Trigger: the nightly scheduled job at 1 AM. Actors: System, Operations, Applicant.
+Output: EMIs marked Overdue, applicant emails, Ops summary. Built by: FR-28.
+1. The job finds every EMI with status Due and a due date before today.
+2. It marks them Overdue, emails each applicant, and counts them across batches.
+3. When the job finishes, Operations receives a summary email with the number of
+overdue EMIs and their total amount.
+                                                                                         13 / 54
+4. Overdue EMIs appear on the Overdue EMIs report and the manager dashboard.
+5. When the overdue EMI is paid, it moves to Paid as in BP-07.
+Fuller collections (DPD buckets, collection queue, promise to pay) is optional scope.
+BP-09 Loan closure
+Trigger: the payment that brings Outstanding_Principal__c to zero. Actors: System.
+Output: Loan Account and application Closed. Built by: FR-30.
+1. The system detects that every EMI is Paid and outstanding principal is zero.
+2. It sets the Loan Account and the application to Closed and updates the applicant's
+active-loan count.
+3. The applicant receives a closure email (the no-dues letter is optional scope).
+BP-10 Customer service and complaints
+Trigger: an applicant raises a complaint on the portal or by web form. Actors: Applicant,
+Support Agent, Branch Manager. Output: a resolved Case. Built by: FR-32.
+1. The applicant picks the loan account and a reason (wrong EMI, payment not reflected,
+document issue, staff behaviour, other) and describes the issue.
+2. A Case of record type Loan Complaint is created and assigned to the Loan Support
+queue; the applicant gets an auto-response with the case number.
+3. A Support Agent picks the case. Because of the restriction rule, the agent sees only
+loan accounts with an open case, and never PAN, income or score.
+4. If the case is not closed in 24 hours, it escalates to the Branch Manager.
+5. The agent resolves and closes the case; the applicant sees the outcome on the portal.
+Business rules catalogue
+Every rule the system enforces is listed here once, with its ID and where it is enforced.
+Rule values marked "config" live in Custom Metadata (Loan_Product_Setting__mdt), so
+the business can change them without a deployment.
+Product parameters (config)
+These are illustrative sample values for the POC.
+Product   Interest rate  Amount (₹)  Tenure        Two-level       Required documents
+          (p.a., fixed)              (months)      approval above
+Personal  12.50%         50,000 to   12 to 60      ₹10,00,000      PAN, Aadhaar, last 3 salary
+                         15,00,000                                 slips
+                                                                                                14 / 54
+Product  Interest rate  Amount (₹)         Tenure     Two-level          Required documents
+         (p.a., fixed)                     (months)   approval above
+Car      9.50%          1,00,000 to        12 to 84   ₹10,00,000         PAN, Aadhaar, last 3 salary
+                        25,00,000                                        slips, vehicle quotation
+Home     8.75%          5,00,000 to        60 to 240  ₹10,00,000         PAN, Aadhaar, last 3 salary
+                        75,00,000                                        slips, property papers
+Eligibility and data rules
+ID       Rule                                         Enforced by
+BR-01    Applicant age is 21 to 60 years on           VR_Age_Limit on Age__c
+         the application date
+BR-02    Monthly income is at least ₹15,000           VR_Min_Income
+
+BR-03    PAN matches AAAAA9999A, is                   VR_PAN_Format, ApplicantTrigger, unique
+         stored in upper case and is unique           external ID, duplicate rule
+BR-04    An applicant can have only one open          LoanApplicationTrigger (bulk-safe)
+         application per product. Open
+         means any status before Disbursed
+         except Rejected and Withdrawn
+BR-05    Amount and tenure must sit within            LoanApplicationTrigger before insert
+         the product limits
+BR-06    Interest rate is copied from the             LoanApplicationTrigger before insert
+         product on create and never typed
+         by a user
+BR-07    Home loan amount is at most 80% of           VR_Home_LTV
+         the property value (LTV)
+BR-08    Required documents depend on the             documentUploader,
+         product (table above)                        Document_Verification_Complete flow
+BR-09    New applications go to the active            LoanApplicationService (aggregate SOQL)
+         Loan Officer with the fewest open
+         applications; ties go to the officer
+         who was assigned least recently
+                                                                                                      15 / 54
+Credit rules
+ID     Rule                                              Enforced by
+BR-10  A credit score below 600 rejects the application  Auto_Reject_Low_Score flow
+       automatically with the reason "Credit score
+       below minimum"
+BR-11  Risk category: Low at 750 or more, Medium at      Risk_Category__c formula
+       650–749, High below 650
+BR-12  FOIR (this loan's EMI ÷ monthly income) must be   FOIR__c formula,
+       50% or less to submit for approval. The POC       VR_FOIR_Limit
+       leaves out existing EMIs; a real lender includes
+       them
+BR-13  A failed bureau call retries up to 3 times, then  CreditCheckQueueable
+       notifies the officer                              chaining
+BR-14  Each bureau pull is stored as its own             CreditCheckQueueable
+       Credit_Check__c record; the latest one sets the
+       application score
+Approval matrix
+Loan amount      Step 1                                  Step 2       Approver target
+                                                                      time
+Up to            Branch Manager of the submitting        Not          1 working day
+₹10,00,000       officer                                 needed
+Above            Branch Manager of the submitting        Credit       1 working day per
+₹10,00,000       officer                                 Head         step
+ID     Rule                                              Enforced by
+BR-20  Only applications with Status Pending Approval    Approval entry criteria
+       and Documents_Verified__c = true enter
+       approval
+BR-21  A rejection must carry a reason                   VR_Rejection_Reason
+BR-22  Amount and tenure cannot change after approval    VR_Lock_After_Approval
+
+                                                                                         16 / 54
+ID       Rule                                              Enforced by
+BR-23    Only the submitting officer can recall a pending  Approval process recall
+         approval                                          setting
+Status transitions
+Any transition not in this table is blocked. Rejected, Withdrawn and Closed are final.
+From                To            Who or what              Condition
+Draft               Submitted     Applicant or             All mandatory fields valid;
+                                  partner API              BR-01 to BR-07 pass
+Submitted           Document      Loan Officer             Officer starts review
+                    Verification
+Submitted or        On Hold       Nightly flow             Required documents missing
+Document                                                   7 days after submission
+Verification
+On Hold             Document      Loan Officer             Missing documents
+                    Verification                           uploaded
+Document            Credit Check  System                   Every required document
+Verification                                               Verified
+Credit Check        Rejected      System                   Score below 600 (BR-10)
+Credit Check        Pending       Loan Officer             Score 600 or more and FOIR
+                    Approval                               50% or less
+Pending Approval    Credit Check  Loan Officer             Recall
+Pending Approval    Approved or   Approvers                Approval matrix
+                    Rejected
+Approved            Disbursed     Operations               Disbursement date entered
+Disbursed           Active        System                   Loan Account and EMI
+                                                           schedule created
+Active              Closed        System                   Outstanding principal is zero
+Any status before   Withdrawn     Applicant                Confirmed in the Withdraw
+Approved                                                   screen flow
+                                                                                        17 / 54
+EMI, payment and overdue rules
+BR-30: the EMI is calculated on a reducing balance, where P is the principal, r the monthly
+rate (annual rate ÷ 12 ÷ 100) and n the tenure in months.
+EMI  =  \frac{P  \,  r  \,  (1+r)^{n}}{(1+r)^{n}  -  1}
+Worked example: ₹5,00,000 at 12% for 36 months gives r = 0.01 and an EMI of ₹16,607, with
+₹97,858 total interest. The first EMI holds ₹5,000 interest and ₹11,607 principal.
+                                                                                             18 / 54
+ID     Rule                                     Enforced by
+BR-31  EMI is rounded to the nearest rupee;     EmiCalculator
+       the last EMI absorbs the rounding
+       difference so the principal ends at
+       exactly zero
+BR-32  The first EMI is due one month after     EmiScheduleBatch
+       disbursement, then the same day each
+       month (moved to the month's last day
+       when that day does not exist)
+BR-33  Each EMI's interest = outstanding        EmiCalculator
+       principal × r; principal component =
+       EMI − interest
+BR-34  An EMI with status Due and a due date    OverdueEmiBatch
+       before today becomes Overdue in the
+       nightly run
+BR-35  An EMI becomes Paid only when            PaymentTrigger
+       payments against it reach the full EMI
+       amount; a partial payment leaves it
+       Due or Overdue
+BR-36  Applicants are reminded 3 days before    EMI_Due_Reminder flow
+       every due date
+BR-37  A rate change from the nightly feed      InterestRateSyncQueueable updates
+       applies to new applications only, never  config only
+       to running loans
+BR-38  The loan closes automatically when       PaymentTrigger
+       outstanding principal reaches zero
+BR-39  Deleting a payment reverses its effect   PaymentTrigger after delete
+       on the EMI and the outstanding
+       principal
+Service rules
+ID     Rule                                                  Enforced by
+BR-40  Complaint Cases go to the Loan Support queue          Case assignment rule
+                                                                                   19 / 54
+ID     Rule                                                Enforced by
+BR-41  A Case still open after 24 hours escalates to the   Case escalation rule
+       Branch Manager
+BR-42  Support Agents see only Loan Accounts with an       Restriction rule, FLS
+       open Case, and never PAN, income or credit score
+User stories and acceptance criteria
+There are 32 user stories in 7 epics, one epic per spec module. Each story traces to    an FR
+ID, so a story, its FR, its feature branch (feature/FR-xx) and its test class line up.
+Acceptance criteria use Given / When / Then.
+E1 Applicant onboarding
+ID     User story                              Acceptance criteria                      FR
+US-01  As an applicant, I want to register on  Given a guest on the Register page,      FR-01
+       the portal so that I can apply online   when valid details are submitted,
+                                               then a Contact, portal User and
+                                               Applicant are created and linked,
+                                               and a welcome email is sent
+US-02  As an applicant, I want a clear         Given an existing Applicant with         FR-02
+       message if my PAN is already            PAN ABCDE1234F, when someone
+       registered so that I do not create a    registers with abcde1234f, then
+       second account                          registration stops with "This PAN is
+                                               already registered. Please sign in."
+US-03  As the lender, I want only eligible     Given age 20 or income ₹14,999,          FR-03
+       applicants to register so that we do    when saved, then the matching
+       not process ineligible loans            validation message shows and no
+                                               record is created; age 21 and ₹15,000
+                                               pass
+US-04  As the integration team, I want         Given CDC on Applicant__c, when          FR-04
+       address and income changes              income changes, then a change
+       published so that downstream            event is received and a sync log row
+       systems stay in sync                    is written
+                                                                                            20 /  54
+E2 Loan application
+ID   User story                          Acceptance criteria                        FR
+US-05 As an applicant, I want a step-by-  Given the wizard, when I click Next        FR-05
+     step application form so that       with a blank required field, then the
+     applying is simple                  field shows an error and I stay on the
+                                         step; Back keeps my entries; Submit on
+                                         Review creates a Submitted application
+                                         and shows its number
+US-06 As the lender, I want rates and     Given a Car product at 9.50%, when an      FR-06
+     limits applied from product         application is created, then
+     settings so that no one types a     Interest_Rate__c = 9.50%; an amount
+     rate                                above the product maximum is blocked
+US-07 As an applicant, I want to see my   Given ₹5,00,000, 12% and 36 months,        FR-07
+     EMI change as I move the sliders    then the calculator shows ₹16,607 EMI
+     so that I can pick an affordable    with no server call; changing tenure
+     loan                                updates it instantly
+US-08 As the lender, I want to block a    Given an open Personal application,        FR-08
+     second open application for the     when a second Personal application is
+     same product so that we avoid       created (UI, API or a 200-record load),
+     double exposure                     then it fails with a duplicate message; a
+                                         Car application succeeds
+US-09 As a Branch Manager, I want new     Given officer A with 3 open and B with     FR-09
+     applications shared evenly so       1, when a new application arrives, then
+     that no officer is overloaded       it is assigned to B and B gets a
+                                         notification
+US-10 As a partner app, I want to submit  Given a valid OAuth token, when POST       FR-10
+     applications by API so that my      /loanease/v1/applications has valid
+     customers apply through us          data, then 201 with the application
+                                         number; invalid data returns 400 and a
+                                         duplicate 409, each with a JSON error
+                                         body; GET with an unknown application
+                                         number returns 404
+US-11 As an applicant, I want to          Given an application before approval,      FR-11
+     withdraw my application so that I   when I confirm Withdraw, then status =
+     can change my mind                  Withdrawn; the action is hidden once
+                                         Approved
+                                                                                        21 / 54
+E3 Documents and KYC
+ID   User story                            Acceptance criteria                       FR
+US-12 As an applicant, I want to see and    Given a Home application, then the        FR-12
+     upload the documents my               checklist shows PAN, Aadhaar, salary
+     product needs so that my file is      slips and property papers; uploading a
+     complete                              file creates a Loan_Document__c with
+                                           status Uploaded and refreshes the list
+US-13 As a Loan Officer, I want the         Given 3 of 4 documents Verified, when     FR-13
+     application to move on when all       the 4th is Verified, then
+     documents are verified so that I      Documents_Verified__c = true and
+     do not update it by hand              status = Credit Check
+US-14 As a Loan Officer, I want to verify   Given an Applicant, when I run Verify     FR-14
+     PAN against the KYC service so        PAN, then the flow shows Valid and
+     that identity is confirmed            name match result; a service error
+                                           shows a friendly message
+US-15 As the lender, I want stalled         Given an application submitted 7 days     FR-15
+     applications put on hold so that      ago with documents missing, when the
+     the pipeline stays clean              nightly flow runs, then status = On
+                                           Hold and the Documents Missing email
+                                           is sent
+E4 Credit assessment
+ID   User story                            Acceptance criteria                       FR
+US-16 As a Loan Officer, I want the credit  Given status changes to Credit            FR-16
+     score fetched automatically so that   Check, then a job calls the bureau,
+     I never pull it by hand               creates a Credit_Check__c and sets
+                                           Credit_Score__c; no callout runs
+                                           inside the trigger
+US-17 As an admin, I want every API call    Given any callout, success or failure,    FR-17
+     logged so that I can trace failures   then one Integration_Log__c row
+                                           holds endpoint, request, response,
+                                           status code and success flag
+US-18 As a Loan Officer, I want failed      Given the bureau returns 500, then        FR-18
+     checks retried and to be told if      the job retries up to 3 times; after the
+     they keep failing so that nothing     3rd failure I receive a Credit Check
+     stalls silently                       Failed notification
+                                                                                         22 / 54
+ID   User story                           Acceptance criteria                         FR
+US-19 As a Loan Officer, I want to re-run  Given the creditScoreCard, when I           FR-19
+     the credit check from the record     click Re-run, then a spinner shows
+     page so that I can recover from a    and the new score and risk category
+     failure                              appear without a page reload
+US-20 As the lender, I want low scores     Given a score of 580 (any PAN               FR-20
+     rejected automatically so that       starting with Z on the mock), then
+     weak applications do not reach       status = Rejected with the reason
+     approvers                            filled and the applicant emailed
+US-21 As a Credit Head, I want over-       Given FOIR 52%, when the officer            FR-21
+     stretched borrowers blocked so       submits for approval, then the save
+     that EMIs stay affordable            fails with the FOIR message
+E5 Approval
+ID   User story                           Acceptance criteria                     FR
+US-22 As a Branch Manager, I want          Given ₹8,00,000, then only the          FR-22,
+     loans routed to the right            Branch Manager approves; given          FR-23
+     approver by amount so that large     ₹12,00,000, then the Credit Head
+     loans get senior review              approves after the Branch Manager;
+                                          the record is locked while pending
+US-23 As Operations, I want to be told     Given final approval, then              FR-24
+     when a loan is approved so that I    Loan_Approved__e is published and
+     can disburse quickly                 a disbursement Task is created for
+                                          Ops
+US-24 As a Loan Officer, I want a live     Given I am on any Lightning page,       FR-25
+     toast when my loan is approved       when my application is approved,
+     so that I can inform the customer    then a toast shows the application
+     at once                              number within a few seconds
+US-25 As a Loan Officer, I want a          Given the Kanban, when I drag a         FR-26
+     Kanban of my pipeline so that I      card from Submitted to Document
+     can move work visually               Verification, then the status saves; a
+                                          move the rules block shows the
+                                          error and the card returns
+                                                                                          23 / 54
+E6 Disbursement and EMI
+ID   User story                           Acceptance criteria                       FR
+US-26 As Operations, I want the EMI        Given a ₹5,00,000, 36-month loan          FR-27
+     schedule generated on                disbursed on Jan 10, then one Loan
+     disbursement so that I never         Account and 36 EMI rows are created,
+     build it in Excel                    the first due Feb 10, principal
+                                          components summing to exactly
+                                          ₹5,00,000
+US-27 As Operations, I want overdue        Given an EMI due yesterday and            FR-28,
+     EMIs flagged every night so          unpaid, when the 1 AM job runs, then      FR-29
+     that collections start early         it is Overdue, the applicant is emailed,
+                                          and Ops gets a summary with the
+                                          count
+US-28 As Operations, I want payments       Given a full EMI payment, then the        FR-30
+     to update the loan so that           EMI is Paid and
+     balances are always right            Outstanding_Principal__c drops by its
+                                          principal; the last payment sets the
+                                          loan Closed
+US-29 As the Credit Head, I want rates     Given the rates API returns 9.25% for     FR-31
+     refreshed from the feed so that      Car, when the nightly job runs, then
+     new loans price correctly            the product setting updates and
+                                          running loans keep their rate
+E7 Service, reporting and AI
+ID   User story                           Acceptance criteria                           FR
+US-30 As an applicant, I want to raise a   Given a complaint, then a Loan                FR-32
+     complaint on the portal and have it  Complaint Case goes to the Loan
+     handled on time                      Support queue with an auto-
+                                          response; if open after 24 hours it
+                                          escalates to the Branch Manager
+US-31 As a Branch Manager, I want a        Given I open the manager dashboard,           FR-33
+     dashboard of my team's pipeline      then I see only my team's data
+     and risk so that I can act early     (dynamic dashboard) with the 6
+                                          components listed in Reporting
+                                                                                            24 / 54
+ID   User story                           Acceptance criteria                                FR
+US-32 As a Loan Officer, I want an AI      Given an application with a credit                 FR-34
+     summary of an application so that I  check and documents, when I click
+     can review it faster                 Generate Summary, then
+                                          AI_Summary__c shows strengths,
+                                          risks and a recommendation that I
+                                          can edit before saving
+Data model
+LoanEase stores its business data in 10 custom objects plus standard Contact, User and
+Case, with the Applicant at the centre and the Loan Application as the main working
+record. The full field list is in the spec's Data model section; this section shows how the
+entities relate and who owns the data.
+LoanEase data model · 13 objects
+The Applicant owns its applications and loan accounts through master-detail, so roll-ups
+(Total_Active_Loans__c, Total_Paid__c) work and sharing is controlled by the parent.
+Lookups are used where the child must survive on its own or the parent is optional: Credit
+                                                                                                 25 / 54
+Check, Integration Log, Payment and the unique Loan       Account to  Loan Application link.
+Case also looks up to the Applicant (line not drawn).
+Business entities and ownership
+Entity (object)             Business       Created by     Data owner  Volume in    Retention
+                            meaning                                   POC          (business
+                                                                                   rule)
+Applicant (Applicant__c)    A borrower     Portal         Loan        20 sample    Life of
+                            or guarantor   registration,  Officer     + 1,000      relationship +
+                                           officer, bulk              bulk         8 years after
+                                           load                       (deleted     last loan
+                                                                      after        closes
+                                                                      demo)
+Loan Product                A product      Admin          Credit      3            Permanent
+(Loan_Product__c)           the lender                    Head
+                            sells
+Loan Application            One loan       Applicant,     Assigned    40           8 years after
+(Loan_Application__c)       request and    partner API,   Loan                     decision
+                            its decision   officer        Officer
+Application Guarantor       Links a        Loan Officer   Loan        about 5      Same as
+(Application_Guarantor__c)  guarantor                     Officer                  application
+                            applicant to
+                            an
+                            application
+Loan Document               One            Applicant      Loan        about 120    Same as
+(Loan_Document__c)          uploaded                      Officer                  application
+                            proof and its
+                            verification
+                            status
+Credit Check                One bureau     System         System      about 50     Same as
+(Credit_Check__c)           result                                                 application
+Loan Account                A disbursed,   System on      Operations  5–10         8 years after
+(Loan_Account__c)           running loan   disbursement                            closure
+EMI Schedule                One monthly    Batch job      Operations  up to 360    Same as loan
+(EMI_Schedule__c)           instalment                                (tenures of  account
+                                                                      12–36
+                                                                      months in
+                                                                      sample
+                                                                      data)
+Payment (Payment__c)        Money          Operations     Operations  about 60     Same as loan
+                            received                                               account
+                            against an
+                            EMI
+                                                                                                26 /  54
+Entity (object)           Business      Created by      Data owner   Volume in      Retention
+                          meaning                                    POC            (business
+                                                                                    rule)
+Integration Log           Record of     System          Admin        grows daily    90 days, then
+(Integration_Log__c)      one API call                                              purged
+Case (standard)           A customer    Applicant, web  Support      about 10       3 years
+                          complaint     form            Agent
+The retention periods are business assumptions for the design discussion; the POC does
+not run purge jobs except an optional Integration Log clean-up.
+Configuration data
+Item                         Type                   Holds
+Loan_Product_Setting__mdt    Custom                 Rate, amount and tenure limits, approval
+                             Metadata               threshold, required documents per
+                                                    product
+Integration_Setting__mdt     Custom                 Endpoint paths, timeout (20 seconds),
+                             Metadata               retry count (3)
+Trigger_Setting__mdt         Custom                 On/off switch per trigger
+                             Metadata
+Custom Labels                Labels                 Every user-facing message
+Fields this BRD adds to the spec
+The business processes need a few fields the spec does not list yet. Add them on Day 2–3.
+Object                Field                             Type                   Why
+Loan_Application__c   Employment_Type__c                Picklist (Salaried,    Wizard step 3
+                                                        Self-employed)
+Loan_Application__c   Employer_Name__c                  Text                   Wizard step 3
+Loan_Application__c   Submitted_Date__c                 Date/Time              7-day On Hold
+                                                                               rule and TAT
+                                                                               report
+                                                                                               27 / 54
+Object               Field                               Type                  Why
+Loan_Application__c  Approved_Date__c                    Date/Time             Stamped by the
+                                                                               approval
+                                                                               process; TAT
+                                                                               report
+Loan_Application__c  Disbursement_Date__c                Date                  First EMI date
+                                                                               (BR-32)
+Loan_Account__c      Status__c                           Picklist (Active,     Roll-up of active
+                                                         Closed)               loans; closure
+Payment__c           Payment_Mode__c                     Picklist (UPI,        Payment
+                                                         NACH, Cheque,         recording
+                                                         Cash)
+Payment__c           Amount__c,                          Currency, Date        Payment
+                     Payment_Date__c                                           recording
+Loan_Document__c     Document_Type__c,                   Picklist, Picklist    Document
+                     Status__c,                          (Uploaded,            verification
+                     Reviewer_Comment__c                 Verified,
+                                                         Rejected), Text
+Security, privacy and compliance
+Every user sees only the records their job needs and never more personal data than the
+task requires. Records are Private by default and opened up step by step through the role
+hierarchy, sharing rules, Apex managed sharing and portal sharing sets; the spec's
+Security section lists each layer.
+Data classification
+Class                Examples                                   Business rule
+Restricted           PAN_Number__c, Aadhaar                     Visible only to the applicant,
+personal data        document files,                            their officer, approvers and
+                     Monthly_Income__c,                         Ops; hidden from Support
+                     Credit_Score__c, bank details              Agents by FLS; never sent to
+                                                                the AI model for support users
+Personal data        Name, email, mobile, address, date         Visible to internal users who
+                     of birth                                   work the record; applicant sees
+                                                                own data only
+                                                                                                28 / 54
+Class                    Examples                                    Business rule
+Business                 Interest rates, approval thresholds,        Internal users only; guest users
+confidential             dashboards                                  see headline product rates only
+Operational              Integration_Log__c                          Admin and integration user
+                                                                     only; request bodies must not
+                                                                     store full Aadhaar numbers
+Access matrix
+C = create, R = read,    E  = edit, D = delete. "Own" means    records  the user    owns or  that are
+shared to them.
+Persona       Applicant     Loan          Loan      Credit     Loan     Payment     Case     Integration
+                            Application   Document  Check      Account                       Log
+                                                               and EMI
+Applicant     R, E own      C, R own;     C, R own  None       R own    R own       C, R     None
+(portal)                    withdraw                                                own
+Guarantor     R own         R guaranteed  None      None       None     None        C, R     None
+(portal)                    only                                                    own
+Loan          C, R, E       C, R, E own   R, E      R          R        R           R        None
+Officer                     and team
+                            below
+Branch        C, R, E       R, E team     R, E      R          R        R           R, E     None
+Manager                     (approve);
+                            delete muted
+Credit        R             R all above   R         R          R        R           R        None
+Head                        ₹10 lakh and
+                            all through
+                            hierarchy;
+                            approve
+Operations    R             R, E          R         R          C, R, E  C, R, E,    R        None
+                            (disburse)                                  D
+Support       R (no         R (no score)  None      None       R only   R           C, R,    None
+Agent         PAN,                                             with an              E
+              income)                                          open
+                                                               Case
+Integration   C, R, E       C, R          None      None       None     None        None     C, R
+User
+Admin         All           All           All       All        All      All         All      All
+                                                                                                    29 / 54
+Privacy and compliance principles
+     Least privilege: every internal user has the Minimum Access profile; all access comes
+     from permission sets.
+     Consent: the portal registration and application forms carry a consent checkbox for
+     credit bureau checks and communications; no credit pull runs without it.
+     Data minimisation: the AI summary grounding excludes PAN and the Aadhaar
+     number; integration logs mask PAN to the last 4 characters.
+     Audit: field history on Status__c, Loan_Amount__c and Interest_Rate__c, the approval
+     history, Integration_Log__c and the Setup Audit Trail give a complete audit story.
+     Regulatory context: the design follows the spirit of Indian KYC and data-protection
+     expectations (consent, purpose limitation, audit). It is a portfolio POC with mock data,
+     not a compliance-certified system.
+The consent checkbox and PAN masking are BRD additions; add Credit_Consent__c
+(checkbox, required) to the Applicant on Day 3 and the mask in IntegrationLogger on Day
+10.
+Automation design
+The business rule for choosing a tool is simple: Flow for simple record updates, emails and
+notifications; Apex when the logic must handle 200 records at once, call an external
+system, or run on a schedule over large volumes. Each business event below names its
+automation and the reason, which is also a ready interview answer.
+Business     What must         Automation                         Tool         Why this tool
+event        happen
+Application  Copy rate and     LoanApplicationTrigger before      Apex         Reads Custom
+created      limits; validate  insert                                          Metadata for
+             amount and                                                        many records
+             tenure                                                            at once; must
+                                                                               run for API and
+                                                                               bulk loads too
+Application  Block             LoanApplicationTrigger before      Apex         Needs one
+created or   duplicate open    insert/update                                   SOQL over a
+edited       applications                                                      Set of
+                                                                               applicant IDs
+                                                                               and a Map;
+                                                                               flows cannot
+                                                                               do this cleanly
+                                                                               in bulk
+                                                                                               30 / 54
+Business       What must      Automation                           Tool             Why this tool
+event          happen
+Application    Assign to      LoanApplicationTrigger after insert  Apex             Aggregate
+created        least-loaded   → LoanApplicationService                              SOQL with
+               officer                                                              GROUP BY
+                                                                                    over open
+                                                                                    applications
+Document       Move to        Document_Verification_Complete       Record-          Simple count
+verified       Credit Check                                        triggered flow   and field
+               when all                                                             update
+               verified
+Status =       Call credit    Trigger enqueues                     Apex             Callouts are
+Credit         bureau         CreditCheckQueueable                 (Queueable)      not allowed
+Check                                                                               from a trigger;
+                                                                                    Queueable
+                                                                                    supports
+                                                                                    chaining for
+                                                                                    retries
+Score saved    Reject with    Auto_Reject_Low_Score                Before-save      Same-record
+below 600      reason                                              flow             update, fastest
+                                                                                    flow type, no
+                                                                                    DML
+Submitted      Route by       Loan_Application_Approval            Approval         Built-in
+for approval   amount                                              process          locking,
+                                                                                    history and
+                                                                                    recall
+Approved       Notify Ops,    Publish_Loan_Approved →              Flow + platform  Decouples
+               officer and    Loan_Approved__e                     event            publishers
+               audit                                                                from three
+                                                                                    subscribers
+                                                                                    (flow, Apex,
+                                                                                    LWC)
+Disbursed      Create Loan    Trigger → EmiScheduleBatch           Apex (Batch)     Up to 240 rows
+               Account and                                                          per loan; many
+               EMI schedule                                                         loans at once
+Every night 1  Mark overdue   NightlyJobsScheduler →               Apex             Large volumes,
+AM             EMIs; refresh  OverdueEmiBatch,                     (Schedulable,    Stateful count,
+               rates          InterestRateSyncQueueable            Batch,           callout
+                                                                   Queueable)
+Daily          Hold           Missing_Documents_Hold               Scheduled flow   Simple filter
+               applications                                                         and update on
+               missing                                                              a small set
+               documents 7
+               days
+                                                                                                   31 / 54
+Business     What must      Automation                       Tool            Why this tool
+event        happen
+Daily        Remind EMIs    EMI_Due_Reminder                 Scheduled flow  Simple filter
+             due in 3 days                                                   and email
+Payment      Update EMI,    PaymentTrigger                   Apex            FOR UPDATE
+recorded or  principal,                                                      locking, roll-up
+deleted      closure                                                         logic, reversal
+                                                                             on delete
+Applicant    Confirm and    Withdraw_Application             Screen flow     Guided UI with
+wants to     update                                                          no code
+withdraw
+Officer      Call KYC       Verify_PAN                       Screen flow +   Declarative
+checks PAN   service                                         External        callout from an
+                                                             Services        OpenAPI spec
+Any status   Send a         Send_Status_Email                Autolaunched    Reused by
+email        branded email                                   subflow         every flow
+Complaint    Route and      Assignment and escalation rules  Declarative     Standard Case
+created      escalate                                        Service setup   features
+Order of execution for one save
+When an officer saves a Loan Application, the platform runs the steps in this order
+(simplified from the 20 steps in the Apex Developer Guide's order of execution page),
+which is why each piece of logic sits where it does:
+1. Before-save flows (Auto_Reject_Low_Score).
+2. Before triggers (rate copy, duplicate check).
+3. System and custom validation rules (FOIR, LTV, rejection reason).
+4. Duplicate rules, then the record is saved (not yet committed).
+5. After triggers (assignment, enqueue credit check, create Loan Account).
+6. Assignment, auto-response and escalation rules (for Cases).
+7. After-save flows (Publish_Loan_Approved).
+8. Roll-up summaries recalculate on parent records.
+9. Commit; then asynchronous work (Queueable, Batch) and emails run.
+Automation guardrails
+One trigger per object, no logic in the trigger body, and a Trigger_Setting__mdt
+switch for each.
+A flow and a trigger never update the same field on the same object.
+                                                                                            32 / 54
+Recursion is stopped by a static Set of processed IDs in the handler base class.
+Every flow has a fault path that logs to Integration_Log__c or sends a custom
+notification.
+User experience
+Internal users work in one Lightning app, LoanEase, and applicants work in one
+Experience Cloud site, LoanEase Customer Portal. Each screen below is listed with the
+persona who uses it and the components on it.
+Internal Lightning app (LoanEase)
+Screen         Persona      What it shows            Components and features
+Home page      Officer,     My open applications,    applicantSearch +
+               Manager      today's tasks,           applicantResultList (Lightning
+                            applicant search         Message Service), list views
+Loan           Officer,     Path with guidance       Path, Dynamic Forms (credit
+Application    Manager,     per status, key fields,  section visible from Credit
+record page    Credit Head  credit card,             Check), Dynamic Actions,
+                            documents, AI            creditScoreCard,
+                            summary, approval        documentUploader, AI
+                            history                  summary button
+Pipeline       Officer      Applications in status   loanKanban
+Kanban (app                 columns; drag to
+page)                       move
+Loan Account   Operations,  Balance, EMI             emiScheduleTable, Record
+record page    Support      schedule with            Payment quick action
+                            overdue rows
+                            highlighted,
+                            payments
+Applicant      Officer      Profile, KYC result,     Verify_PAN screen flow,
+record page                 applications, loan       related lists
+                            accounts, guarantees
+Utility bar    Officer      Live approval toasts,    loanEventListener (empApi),
+                            EMI calculator           emiCalculator
+Manager        Branch       Pipeline, risk,          Dynamic dashboard
+dashboard      Manager,     disbursement,
+               Credit Head  overdue
+                                                                                       33 / 54
+Screen         Persona        What it shows           Components and features
+Service        Support Agent  Case queue, case        Console app, split view
+Console                       detail, linked loan
+                              account
+Quick actions  Officer, Ops   Submit for Approval,    Quick actions,
+                              Re-run Credit Check,    loanQuickActionWrapper
+                              Record Payment          (Aura wrapper demo)
+Applicant portal (LoanEase Customer Portal)
+Page           Who            Purpose                 Components
+Home           Guest and      Loan products with      Product tiles, emiCalculator
+               applicant      headline rates; EMI
+                              calculator
+Register and   Guest          Self-registration with  Self-registration with Apex
+Login                         eligibility checks      handler
+Apply          Applicant      4-step application      loanApplicationWizard and its 4
+                              wizard                  child steps
+My             Applicant,     Status, next step,      List of own applications,
+Applications   guarantor      withdraw                Withdraw_Application flow
+Documents      Applicant      Required documents      documentUploader
+                              and upload status
+My Loans       Applicant      Loan accounts and EMI   emiScheduleTable
+                              schedule
+Support        Applicant      Raise and track         Case form and case list
+                              complaints
+UX principles
+Mobile-friendly portal: every portal page works at phone width, because many
+applicants will apply from a phone.
+One place per task: an officer reviews, verifies, checks credit and submits from the
+single record page.
+Plain-language errors: users see a friendly message from Custom Labels; technical
+details go to the log.
+                                                                                      34 / 54
+    Always show the next step: Path guidance tells the officer what to do at each status;
+    the portal shows the applicant what is pending (for example "Upload salary slips").
+    Accessible: SLDS components, labels on every input, colour never the only signal
+    (overdue rows also show an "Overdue" badge).
+Integrations
+LoanEase talks to eight outside parties through nine integration patterns: it calls out to
+the credit bureau, KYC and rates services, receives applications from partner apps,
+publishes business and data-change events, loads historical data in bulk and views
+payment status virtually. All external systems are mocks, so the whole project runs free in
+a Developer Edition org.
+system context · 8 external parties, 9 patterns
+On the left, outside parties push data in or receive events; on the right, LoanEase calls
+out. Whichever side starts it, every exchange passes the same credential, logging and
+retry layer.
+ID    Business need         External party       Direction  When            If it fails
+INT-01 Get the applicant's   Credit bureau        Outbound,  Status becomes  3 retries, then the
+      credit score without  (mock)               async      Credit Check    officer is notified
+      manual work                                                           and can re-run
+                                                                                             35 / 54
+ID    Business need           External party     Direction     When            If it fails
+INT-02 Confirm PAN is valid    KYC provider       Outbound,     Officer clicks  Friendly message;
+      and matches the         (mock)             from a flow   Verify PAN      officer retries later
+      name
+INT-03 Keep product rates      Rates provider     Outbound,     Nightly 1 AM    Old rates stay;
+      current                 (mock)             scheduled                     failure logged and
+                                                                               visible in the
+                                                                               Integration
+                                                                               Failures report
+INT-04 Show the older          KYC provider       Outbound,     On demand       Logged
+      @future pattern for     (mock)             @future       (stretch)
+      comparison
+INT-05 Let partner DSAs        Partner app        Inbound       Any time        API returns 400,
+      submit and track        (Postman)          REST, OAuth                   404 or 409 with a
+      applications                               2.0                           JSON error;
+                                                                               partner retries
+INT-06 Tell Ops, officers and  Internal           Platform      Final approval  Event bus retains
+      audit that a loan is    subscribers;       event                         events for replay;
+      approved                optional external                                subscriber errors
+                              client                                           are logged
+INT-07 Keep downstream         Downstream CRM     Change Data   Applicant       Subscriber writes
+      systems in sync with    or data warehouse  Capture       address or      a sync log; replay
+      applicant changes       (simulated)                      income changes  from the event bus
+INT-08 Migrate historical      Legacy             Bulk API 2.0  One-time        Failed rows
+      customers from          spreadsheet        upsert on     migration       returned in the
+      spreadsheets                               PAN                           error file and re-
+                                                                               loaded
+INT-09 Show payment            Payment gateway    Salesforce    When the        Related list shows
+      gateway status          (public OData      Connect,      officer opens   unavailable
+      without storing it      demo)              virtual       the record
+                                                               (stretch)
+Integration business rules
+    No credentials or URLs in code; Named Credentials and External Credentials hold
+    them.
+    Every call, successful or not, writes one Integration_Log__c row (PAN masked).
+    A failed integration never loses the business transaction: the application stays in
+    Credit Check and the officer is told.
+    The inbound API never trusts input: it validates fields, enforces the same business
+    rules as the UI (BR-01 to BR-07) and returns a clear status code.
+    Mock behaviour for demos: any PAN starting with "Z" returns a score of 550, so the
+    auto-reject path can be shown live.
+                                                                                                   36 / 54
+Agentforce and AI
+AI in LoanEase saves officer time on reading and writing, never makes the credit decision,
+and always leaves a human to review its output. The rules engine (score, FOIR, approval
+matrix) decides; AI explains and drafts.
+Use case     Persona    What the AI does    Built with                  Human in
+                                                                        the loop
+Application  Loan       Writes strengths,   Prompt template             Officer
+summary      Officer,   risks and a         Loan_Application_Summary    reviews and
+             approvers  recommendation      (Field Generation),         edits before
+                        into                grounded on the             saving;
+                        AI_Summary__c       application, credit checks  approvers
+                                            and documents               read it as
+                                                                        input only
+Risk         Loan       Explains the risk   Prompt template             Read-only
+explanation  Officer    category in plain   Loan_Risk_Assessment        explanation
+                        words on the        (Flex), called from Apex
+                        credit card         LoanAiService
+Decision     Loan       Drafts the          Prompt template             Officer
+email        Officer    approval or         Loan_Decision_Email (Sales  edits and
+                        rejection email to  Email)                      sends
+                        the applicant
+Officer      Loan       Answers "What       Agent LoanEase Assistant    Answers
+assistant    Officer    is the status of    with 3 topics: Loan Status  only; the
+                        LA-0012?",          (Apex action                agent
+                        "When is the        GetLoanStatus), EMI         cannot
+                        next EMI for this   Information (flow action    approve,
+                        loan?", "Review     Get_EMI_Details),           reject or
+                        this application"   Application Review (prompt  change
+                                            template action)            amounts
+Grounding    All        Adds the            @InvocableMethod Apex       Data comes
+with         templates  applicant's past    grounding                   only from
+history                 loans and EMI                                   records the
+                        behaviour                                       user can
+                                                                        see
+                                                                                            37 / 54
+AI guardrails
+    The agent never approves, rejects, disburses or changes money fields; those actions
+    are not given to it.
+    The agent never reveals PAN, income or credit score to Support Agents; instructions
+    say so and FLS enforces it, because grounding runs as the user.
+    Outputs are labelled "AI-generated, review before use" on the page.
+    PAN and Aadhaar numbers are left out of grounding data.
+    Each template is tested with three saved cases: a strong applicant, a borderline FOIR
+    case and a low-score case.
+    Developer Edition AI requests are limited, so testing runs in short sessions.
+Success measures for the AI features
+Measure                                 Target in the demo
+Officer reading time per application    Summary readable in under 1 minute
+Agent answers for the 3 topics          Correct for all 3 saved test conversations
+Sensitive data leakage                  None in the Support Agent test conversation
+Notifications and communications
+The applicant hears from LoanEase at every status change that matters to them, and
+internal users are told only when they must act. Emails use Lightning email templates;
+internal alerts use custom notifications, tasks and toasts.
+#   Event                 Recipient     Channel       Template or        Sent by
+                                                      notification
+N1  Registration          Applicant     Email         Welcome (portal    Experience Cloud
+    complete                                          default)
+N2  Application           Applicant     Email         Application        Send_Status_Email subflow
+    submitted                                         Received
+N3  Application           Loan Officer  Bell          New Application    LoanApplicationService
+    assigned                            notification  Assigned
+N4  Document              Applicant     Email         Documents          Flow
+    rejected                                          Missing (with the
+                                                      document name
+                                                      and reason)
+                                                                                                 38 / 54
+#    Event           Recipient     Channel       Template or        Sent by
+                                                 notification
+N5   Documents       Applicant     Email         Documents          Missing_Documents_Hold
+     missing 7 days                              Missing
+N6   Credit check    Loan Officer  Bell          Credit Check       CreditCheckQueueable
+     failed after 3                notification  Failed
+     retries
+N7   Auto-rejected   Applicant     Email         Rejected           Send_Status_Email subflow
+     (low score)
+N8   Approval        Branch        Email and     Approval request   Approval process
+     needed          Manager,      approval      (standard)
+                     Credit Head   request
+N9   Loan approved   Applicant     Email         Approved           Approval process final
+                                                                    action
+N10  Loan approved   Loan Officer  Live toast    Loan Approved      loanEventListener (empApi)
+N11  Loan approved   Operations    Task          Disburse loan LA-  Loan_Approved_Subscriber
+                                                 xxxx               flow
+N12  Loan rejected   Applicant     Email         Rejected           Approval process final
+     by approver                                                    action
+N13  EMI due in 3    Applicant     Email         EMI Reminder       EMI_Due_Reminder
+     days
+N14  EMI overdue     Applicant     Email         EMI Overdue        OverdueEmiBatch
+N15  Nightly         Operations    Email         Overdue summary    OverdueEmiBatch finish()
+     overdue                                     (count and
+     summary                                     amount)
+N16  Loan closed     Applicant     Email         Loan Closed        PaymentTrigger via subflow
+N17  Complaint       Applicant     Email         Case auto-         Auto-response rule
+     received                                    response
+N18  Complaint       Branch        Email         Case escalation    Escalation rule
+     open 24 hours   Manager
+N19  Weekly          Branch        Email         Dashboard          Monday 8 AM subscription
+     dashboard       Manager,                    subscription
+                     Credit Head
+Templates needed: Application Received, Documents Missing, Approved, Rejected, EMI
+Reminder, EMI Overdue (from the spec) plus Loan Closed and the overdue summary
+(BRD additions). All wording comes from templates or Custom Labels, never hard-coded.
+                                                                                              39 / 54
+Reporting and analytics
+Managers answer four questions from LoanEase data: how much is in the pipeline, how
+fast we decide, how risky the book is, and how much is overdue. Each KPI below has one
+definition, one source and one report, so the number is the same everywhere.
+KPI definitions
+KPI              Formula                       Source fields         Report or
+                                                                     component
+Pipeline value   Sum of Loan_Amount__c         Loan_Application__c   Pipeline by Status;
+                 for statuses Submitted to                           funnel on
+                 Pending Approval                                    dashboard
+Approval rate    Approved ÷ (Approved +        Status__c,            Gauge on
+                 Rejected) in the period       Approved_Date__c      dashboard
+Turnaround       Approved_Date__c −            Submitted_Date__c,    Approval
+time (TAT)       Submitted_Date__c in          Approved_Date__c      Turnaround
+                 days                                                (buckets 0–2, 3–5,
+                                                                     6+)
+Disbursed        Sum of Loan_Amount__c         Loan_Application__c   Disbursement by
+amount           with status Disbursed,                              Product and
+                 Active or Closed, by                                Month; metric on
+                 Disbursement_Date__c                                dashboard
+Risk mix         Count of applications by      Risk_Category__c      Donut on
+                 Risk_Category__c                                    dashboard
+Overdue ratio    Overdue EMIs ÷ EMIs due       EMI_Schedule__c       Overdue EMIs
+                 this month                    Status__c,            report; table on
+                                               Due_Date__c           dashboard
+Officer          Applications handled vs       Owner, Status__c      Officer
+productivity     approved per officer                                Performance
+                                                                     (joined)
+Unconverted      Applicants with no            Applicant__c without  Applicants with
+applicants       application                   Loan_Application__c   and without Loans
+                                                                     (custom report
+                                                                     type)
+Integration      Failed calls ÷ all calls per  Integration_Log__c    Integration
+health           endpoint this week                                  Failures
+                                                                                        40 / 54
+KPI                 Formula                         Source fields       Report or
+                                                                        component
+Complaint           Cases closed within 48          Case                Optional:
+SLA                 hours ÷ all closed Cases                            Complaint SLA
+                                                                        report
+Reports
+Report                       Format                 Audience            Built to show
+Pipeline by Status           Summary                Branch              Grouping, subtotals
+                                                    Manager
+Disbursement by              Matrix                 Credit Head         Matrix grouping by
+Product and Month                                                       row and column
+Approval Turnaround          Summary with bucket    Branch              Bucket fields,
+                             field                  Manager             formula column
+Overdue EMIs                 Tabular with filters   Operations          Filters, conditional
+                                                                        highlighting
+Applicants with and          Custom report type     Marketing,          Custom report types
+without Loans                (A with or without B)  Credit Head
+Officer Performance          Joined                 Branch              Joined report blocks
+                                                    Manager
+Integration Failures         Summary                Admin               Operational
+                                                                        monitoring
+LoanEase Manager Dashboard
+The dashboard runs as the logged-in user (dynamic), so each Branch Manager sees only
+their team through the role hierarchy, and it is emailed every Monday.
+Component                    Chart type                            Source report
+Total disbursed this         Metric                                Disbursement by Product
+month                                                              and Month
+Approval rate                Gauge (red below 50%, amber 50–       Pipeline by Status
+                             70%, green above 70%)
+Pipeline by status           Funnel                                Pipeline by Status
+                                                                                              41 / 54
+Component                 Chart type                  Source report
+Disbursement by           Stacked bar                 Disbursement by Product
+product                                               and Month
+Overdue EMIs              Table                       Overdue EMIs
+Applications by risk      Donut                       Pipeline by Status grouped
+category                                              by risk
+Non-functional requirements
+LoanEase must stay correct when 200 records arrive at once, stay inside Salesforce
+governor limits in every path, and be secure, fast and maintainable enough to pass a code
+review. The NFR IDs match the spec; the business reason is added here.
+ID       Category         Requirement                 Business          How it is
+                                                      reason            verified
+NFR-01   Scalability      Every trigger and batch     Partner API and   Bulk tests with
+                          handles 200 records in one  bulk migration    200 records
+                          transaction                 send records
+                                                      in batches
+NFR-02   Performance      Loan Application record     Officers open     Lightning page
+                          page loads in under 3       dozens of         performance
+                          seconds                     records a day     check
+NFR-03   Maintainability  No hard-coded IDs, URLs or  Rates,            Code review,
+                          messages                    endpoints and     PMD
+                                                      wording
+                                                      change
+                                                      without a
+                                                      deployment
+NFR-04   Security         All Apex enforces CRUD and  Personal and      runAs tests
+                          FLS (WITH USER_MODE,        financial data
+                          AccessLevel.USER_MODE)      must respect
+                                                      access rules
+NFR-05   Usability        Friendly error messages;    Applicants and    UAT
+                          technical detail goes to    officers should
+                          Integration_Log__c          never see a
+                                                      stack trace
+                                                                                           42 / 54
+ID    Category           Requirement                   Business            How it is
+                                                       reason              verified
+NFR-06 Maintainability    Naming standards and a        A new               Review
+                         description on every field    developer can       checklist
+                         and class                     understand
+                                                       the org
+NFR-07 Quality            Salesforce Code Analyzer      Code is             Code Analyzer
+                         passes with no high-severity  review-ready        run in CI
+                         issues
+NFR-08 Reliability        No business transaction is    Credit bureau       Callout failure
+                         lost when an external system  downtime            tests
+                         fails (retry, log, notify)    must not lose
+                                                       applications
+NFR-09 Availability       Nightly jobs finish before 6  Officers start      Apex Jobs
+                         AM IST                        work with up-       page check
+                                                       to-date
+                                                       overdue data
+NFR-10 Auditability       Every status, amount and      Lender audit        Field history,
+                         rate change and every API     and dispute         logs
+                         call is traceable             handling
+NFR-11 Data volume        Design holds 1,000+           Bulk migration      Storage check
+                         applicants and their related  demo                after the load,
+                         records in the Developer                          then clean-up
+                         Edition storage limit
+NFR-08 to NFR-11 are BRD additions.
+Governor limits and how LoanEase stays inside them
+Limits below are from the Apex Developer Guide's Execution Governors and Limits page
+as fetched on Dec 9, 2026 (older study material often quotes a 6 MB / 12 MB heap; quote
+the current page in interviews).
+Limit (per          Synchronous       Asynchronous            LoanEase design that
+transaction)                                                  respects it
+SOQL queries        100               200                     All queries in selector
+                                                              classes, outside loops; one
+                                                              query per Set of IDs
+                                                                                           43 / 54
+Limit (per        Synchronous  Asynchronous            LoanEase design that
+transaction)                                           respects it
+Records           50,000       50,000                  Batch Apex with
+retrieved by                                           QueryLocator for EMI and
+SOQL                                                   overdue processing
+DML statements    150          150                     Collect records in Lists and
+                                                       do one DML per object
+Records           10,000       10,000                  EMI rows generated in
+processed by                                           batches, not in the trigger
+DML
+Callouts          100          100                     One callout per Queueable
+                                                       job; never from a trigger
+Cumulative        120 seconds  120 seconds             Each callout times out at
+callout timeout                                        20 seconds
+Heap size         10 MB        25 MB                   Batch scope keeps record
+                                                       sets small
+CPU time          10,000 ms    60,000 ms               Heavy maths (EMI
+                                                       schedules) runs in Batch
+                                                       Apex
+Queueable jobs    50           1                       A Queueable chains
+enqueued                                               exactly one retry job at a
+                                                       time
+@future calls     50           0 in batch and future;  KycService is called only
+                               50 in Queueable         from synchronous context
+Concurrent batch  5 queued or                          Only one nightly scheduler
+jobs (org)        active                               starts batches
+Other platform rules the design respects: a callout cannot follow uncommitted DML in the
+same transaction, so the trigger enqueues the job instead; and mixed DML (setup objects
+such as User with business objects) is split into separate transactions during portal
+registration.
+Testing, UAT and release
+LoanEase is done only when 85%+ Apex coverage, three Jest suites and the 12 UAT
+scenarios below all pass, and the repo deploys to a fresh org with one command.
+                                                                                          44 / 54
+Test levels
+Level            What is tested            Tool                       Owner                   Exit
+                                                                                              criterion
+Unit             Every class and trigger:  Apex tests,                Developer               85%+
+(Apex)           positive, negative, bulk  TestDataFactory,                                   overall,
+                 (200), runAs, callout     HttpCalloutMock                                    75%+ per
+                 mocks                                                                        class, all
+                                                                                              pass
+Unit (LWC)       emiCalculator,            Jest with mocked           Developer               All pass
+                 creditScoreCard,          wire adapters and
+                 loanApplicationWizard     Apex
+Integration      Bureau, KYC, rates        Postman collection,        Developer               Every INT
+                 mocks; inbound REST       mock server                                        row works
+                 from Postman; platform                                                       end to end
+                 event and CDC
+                 subscribers
+Security         Officer, Support Agent    runAs tests,               Developer               Matrix
+                 and portal user see only  logging in as each                                 confirmed
+                 what the access matrix    user
+                 allows
+UAT              Business scenarios        Manual script in           Developer               12 of 12 pass
+                 below, run as each        README                     acting as
+                 persona                                              each
+                                                                      persona
+Regression       Full test run on every    GitHub Actions             CI                      Green build
+                 pull request
+UAT scenarios
+ID     Scenario          Persona           Steps (short)              Expected result         Covers
+UAT-01 Happy path,       Applicant,        Register, apply ₹5,00,000  36 EMIs, first due      BP-01 to
+       small loan        Officer, Branch   Personal 36 months,        one month after         BP-06
+                         Manager, Ops      upload docs, verify,       disbursement;
+                                           credit check, approve,     applicant emailed   at
+                                           disburse                   each step
+                                                                                                          45 /  54
+ID    Scenario       Persona           Steps (short)                Expected result        Covers
+UAT-02 Large loan     Officer, Branch   Car loan ₹12,00,000          Credit Head step       BR-20, FR-22
+      needs two      Manager, Credit   through approval             appears only for this
+      approvals      Head                                           loan; history shows
+                                                                    both
+UAT-03 Low score      Applicant,        Apply with PAN               Score 550, status      BR-10
+      auto-reject    Officer           ZABCD1234E                   Rejected with
+                                                                    reason, email sent
+UAT-04 FOIR too high  Officer           Income ₹30,000, EMI          Submit for approval    BR-12
+                                       ₹16,607                      blocked (FOIR 55%)
+UAT-05 Duplicate      Applicant         Second Personal              Blocked with           BR-04
+      open                             application while the first  duplicate message
+      application                      is open
+UAT-06 Missing        System            Leave an application         On Hold and email      BP-03
+      documents                        without documents 7          sent; upload returns
+      hold                             days (change                 it to Document
+                                       Submitted_Date__c in         Verification
+                                       test data)
+UAT-07 Bureau down    Officer           Mock returns 500             3 retries logged,      BR-13
+                                                                    officer notified, re-
+                                                                    run succeeds after
+                                                                    mock is fixed
+UAT-08 Partner API    Integration User  POST valid, invalid and      201, 400, 409; GET     INT-05
+                                       duplicate payloads; GET      returns status;
+                                       status                       unknown number
+                                                                    404
+UAT-09 Payment and    Ops               Pay all EMIs of a 12-month   Outstanding            BR-35, BR-38
+      closure                          loan                         principal 0, loan
+                                                                    Closed, closure email
+UAT-10 Overdue        System, Ops       EMI due yesterday            Overdue, applicant     BR-34
+                                       unpaid, run nightly job      emailed, Ops
+                                                                    summary
+UAT-11 Complaint      Applicant,        Raise complaint, leave it    Case in queue, auto-   BP-10, BR-42
+      escalation     Support Agent     24 hours                     response, escalation
+                                                                    to Branch Manager;
+                                                                    agent cannot see
+                                                                    PAN or income
+UAT-12 AI summary     Officer, Support  Generate summary; ask        Summary saved after    Agentforce
+      and agent      Agent             the agent for status and     edit; correct
+                                       EMI; ask for PAN as a        answers; PAN
+                                       support agent                refused
+                                                                                                   46 / 54
+Environments and release process
+Environment                             Purpose
+Developer Edition org (alias loanease)  Build and demo
+Scratch org from Dev Hub                Clean install test and CI validation
+Second free Developer Edition org       Day 19 proof that the repo installs with one
+                                        command
+1. Create a branch feature/FR-xx-short-name from develop.
+2. Build and retrieve metadata into force-app/main/default; write tests first for Apex
+logic.
+3. Commit with a conventional message that cites the requirement, for example
+feat(FR-16): credit check queueable.
+4. Open a pull request into develop. GitHub Actions runs sf project deploy validate with
+RunLocalTests and Code Analyzer.
+5. Merge to develop when green; merge develop into main at the end of each phase.
+6. From main, scripts/setup.sh deploys metadata, assigns permission sets and loads
+sample data into any new org.
+Salesforce skill coverage map
+LoanEase gives a concrete example for every area a Junior Salesforce Developer is
+interviewed on. Use this table to pick the story for any question: name the business need
+first, then the feature, then the Salesforce concept.
+Skill area      LoanEase                Concepts you can explain              Typical interview
+                feature                                                       questions it
+                (business need)                                               answers
+Data modelling  10 objects              Lookup vs master-detail,              When do you
+                around                  junction object                       choose master-
+                Applicant and           (Application_Guarantor__c),           detail? How do you
+                Loan Application        roll-ups, formulas, record            build many-to-
+                                        types, external ID                    many?
+Data quality    PAN uniqueness,         Validation rules (REGEX,              How do you stop
+                eligibility             ISCHANGED, PRIORVALUE),               bad data at entry?
+                                        duplicate and matching rules
+                                                                                                 47 / 54
+Skill area     LoanEase           Concepts you can explain         Typical interview
+               feature                                             questions it
+               (business need)                                     answers
+Security and   Private loans,     OWD, role hierarchy,             How does record
+sharing        approvers,         permission sets and groups,      access work end
+               guarantors,        muting, FLS, criteria and owner  to end? Profile vs
+               support agents     sharing rules, Apex managed      permission set?
+                                  sharing, restriction rules,
+                                  sharing sets
+Flow           Document           Before-save vs after-save,       Flow or trigger?
+               verification,      scheduled, screen, platform-     When is before-
+               auto-reject,       event-triggered flows,           save best?
+               reminders,         subflows, fault paths
+               withdraw
+Approvals      Two-level          Multi-step approval process,     How do you route
+               approval matrix    entry criteria, record locking,  approvals by
+                                  recall, final actions            amount?
+Apex           Service, selector  OOP, layered design,             How do you
+fundamentals   and utility        collections, custom              structure Apex for
+               classes            exceptions, with sharing,        a team?
+                                  USER_MODE
+SOQL and SOSL  Assignment,        Relationship and aggregate       SOQL vs SOSL?
+               duplicate check,   queries, dynamic SOQL with       How do you avoid
+               applicant search   binds, FOR UPDATE, SOSL          SOQL in loops?
+Triggers       Loan               Handler framework, context       What is
+               Application,       variables, bulkification,        bulkification? How
+               Payment,           recursion control, bypass        do you stop
+               Applicant          switch                           recursion?
+               triggers
+Asynchronous   Credit check,      @future, Queueable with          Future vs
+Apex           EMI schedule,      chaining, Batch with Stateful,   Queueable vs
+               overdue, rates     Schedulable                      Batch?
+Integration    Bureau, KYC,       Named and External               How do you secure
+               rates, partner     Credentials, HttpRequest,        a callout? How do
+               API                JSON parsing, External           you expose an
+                                  Services, @RestResource,         API?
+                                  OAuth 2.0 Connected App,
+                                  Bulk API 2.0, Salesforce
+                                  Connect
+                                                                                       48 / 54
+Skill area       LoanEase          Concepts you can explain          Typical interview
+                 feature                                             questions it
+                 (business need)                                     answers
+Event-driven     Loan approved;    Platform events, CDC, empApi,     Platform events vs
+architecture     applicant sync    replay                            CDC?
+Lightning Web    Wizard,           @api, events, LMS, @wire vs       How do
+Components       calculator,       imperative, LDS, refreshApex,     components
+                 Kanban, cards,    NavigationMixin, empApi,          communicate?
+                 tables, search    lifecycle hooks, Jest             @wire vs
+                                                                     imperative?
+Aura             Quick action      Using LWC inside Aura             When would you
+                 wrapper                                             still use Aura?
+Experience       Applicant portal  LWR site, self-registration,      How do you secure
+Cloud                              guest user security, sharing      a portal?
+                                   sets, community licences
+Service Cloud    Complaint cases   Queues, assignment,               How do you route
+                                   escalation and auto-response      and escalate
+                                   rules, entitlements               cases?
+Reports and      Manager           Summary, matrix, joined           How do you show
+dashboards       dashboard         reports, bucket fields, custom    each manager only
+                                   report types, dynamic             their team?
+                                   dashboards
+AI and           Summary, risk     Prompt Builder template           What is
+Agentforce       note, decision    types, grounding, Apex            grounding? Topics
+                 email, officer    invocable actions, agent topics   vs actions?
+                 agent             and actions, guardrails
+Testing          All Apex and 3    TestDataFactory,                  How do you test a
+                 LWCs              Test.startTest/stopTest,          callout or a batch?
+                                   HttpCalloutMock, runAs,
+                                   RestContext, Jest
+Governor limits  Every path        Limits per transaction, async     Name 5 limits and
+                                   limits, mixed DML, callout after  how you avoid
+                                   DML                               them
+DevOps           GitHub repo and   SFDX project, scratch orgs,       How do you
+                 CI                branching, GitHub Actions,        deploy?
+                                   validate with RunLocalTests
+                                                                                        49 / 54
+Skill area          LoanEase              Concepts you can explain             Typical interview
+                    feature                                                    questions it
+                    (business need)                                            answers
+Configuration       Product               Custom Metadata vs Custom            Why Custom
+                    settings, labels,     Settings, Custom Labels              Metadata over
+                    trigger switch                                             hard-coding?
+Mapping to Platform Developer I
+The same features cover the four Platform Developer I exam areas, which is the
+certification planned after the project.
+Exam area                                 LoanEase evidence
+Developer fundamentals                    Data model, sharing, multi-tenant limits, Custom
+                                          Metadata
+Process automation and logic              Flows, triggers, Apex services, async Apex,
+                                          exception handling, order of execution
+User interface                            8 LWCs, Aura wrapper, Lightning pages,
+                                          Experience Cloud
+Testing, debugging and deployment         Test classes, Jest, debug logs, SFDX, GitHub
+                                          Actions
+Optional scope
+Two extensions are designed but not committed: Service Cloud add-ons and fuller
+collections. Neither is needed for the core story; each adds interview depth if a buffer day
+is free. Pick at most one, and only after Day 20 is done.
+ID    Option              What it adds for the      Salesforce features shown     Effort     Fits in
+                          business
+OPT-01 Complaint SLA with  Response in 4 hours and   Entitlement process,          0.5        Buffer
+      entitlements        resolution in 48 hours,   milestones, milestone         day        day 1
+                          with warnings before      actions
+                          breach
+OPT-02 Omni-Channel        Cases pushed to the next  Omni-Channel, routing         0.5        Buffer
+      routing             available agent by        configuration, presence       day        day 1
+                          capacity                  statuses
+                                                                                                      50 / 54
+ID     Option              What it adds for the        Salesforce features shown      Effort  Fits in
+                           business
+OPT-03 Knowledge for       Applicants find answers     Lightning Knowledge,           0.5     Buffer
+       applicant FAQs      (EMI dates, documents)      article types, portal search   day     day 2
+                           before raising a case
+OPT-04 Post-resolution     Measures complaint          Salesforce Surveys or a        0.5     Buffer
+       survey              satisfaction                simple screen flow             day     day 2
+OPT-05 DPD buckets         Overdue EMIs grouped as     Formula field, report          0.5     Buffer
+                           1–30, 31–60, 61–90 and 90+  buckets, dashboard             day     day 3
+                           days past due               component
+OPT-06 Collections queue   Loans 30+ DPD create a      Batch-created Cases,           1 day   Buffer
+       and work list       Collection Case assigned    queue, list view, record type          day 3–4
+                           to a collections queue
+OPT-07 Promise to pay      Collector records a         Custom object or Case          0.5     Buffer
+                           promise date; a missed      fields, scheduled flow         day     day 4
+                           promise escalates
+OPT-08 No-dues letter on   Closure email carries a     Visualforce renderAs PDF or    0.5     Buffer
+       closure             generated PDF               a document template,           day     day 5
+                                                       ContentVersion
+If any option is chosen, it gets its own FR ID (FR-35 onward), a row in the spec, and a line in
+the decision log.
+Risks, dependencies and open questions
+The biggest risk is time: 34 requirements in 20 days leaves little slack, so stretch items are
+dropped before testing ever is.
+Risks
+Risk                                 Likelihood        Impact  Mitigation
+A build day slips                    High              Medium  Move it to the buffer; drop
+                                                               stretch items (INT-04, INT-09,
+                                                               extra Jest tests, portal agent,
+                                                               entitlements) first, never tests
+Developer Edition storage            Medium            Medium  Short tenures in sample data;
+(about 5 MB) fills up                                          delete the 1,000 bulk-loaded
+                                                               applicants after the demo
+Few Experience Cloud licences        Medium            Low     Only 2–3 portal users; others
+                                                               stay internal
+                                                                                                       51 / 54
+Risk                                 Likelihood  Impact  Mitigation
+AI request limits in Developer       Medium      Low     Test AI in short sessions; record
+Edition                                                  the demo early
+Mock API host sleeps or goes         Medium      High    Use the Postman mock server as
+down during the demo                                     primary; record a backup video
+Agentforce or Prompt Builder         Medium      Medium  Follow current Salesforce docs
+setup screens change                                     on Day 18; keep the Flex
+                                                         template call in Apex as a
+                                                         fallback demo
+Developer Edition org                Low         High    Log in regularly; the repo can
+deactivated for inactivity                               redeploy to a new org with one
+                                                         command
+Over-scoping beyond the spec         Medium      High    Optional items need a decision-
+                                                         log entry before building
+Dependencies
+Developer Edition org with Dev Hub, Einstein and Agentforce enabled on Day 1.
+Mock APIs and the Postman collection ready by Day 10 for the integration work.
+Email deliverability set to All Email in the org so the demo emails send.
+Portal licences available for 2–3 applicant users by Day 17.
+Open questions
+Should Service Cloud add-ons or collections extensions (Optional scope) be built in
+the buffer, and which one?
+Should the BRD additions (new fields, consent checkbox, PAN masking, two extra
+email templates) go into the spec now? They are small and fit Days 2, 3 and 10.
+Should the README include this BRD as a PDF export, or link to it?
+Glossary
+Term                        Meaning
+Aadhaar                     India's 12-digit national identity number, used here
+                            as an identity document
+                                                                                            52 / 54
+Term                    Meaning
+Amortisation            Repaying a loan in instalments where each EMI
+                        splits into interest and principal
+Bureau / credit bureau  An agency that holds borrowers' credit history and
+                        returns a credit score
+DPD                     Days past due: how many days an EMI is late
+DSA                     Direct selling agent: a partner who brings loan
+                        applications to the lender
+Disbursement            Paying the approved loan amount to the borrower
+EMI                     Equated monthly instalment: the fixed monthly
+                        repayment
+FOIR                    Fixed obligation to income ratio: monthly EMIs ÷
+                        monthly income
+KYC                     Know your customer: verifying a customer's
+                        identity
+Lakh                    1,00,000 (one hundred thousand); ₹10 lakh =
+                        ₹10,00,000
+LTV                     Loan to value: loan amount ÷ property value, for
+                        Home loans
+NACH                    National Automated Clearing House: auto-debit
+                        used for EMIs in India
+PAN                     Permanent Account Number: India's 10-character
+                        tax ID, format AAAAA9999A
+Reducing balance        Interest charged on the outstanding principal,
+                        which falls each month
+Sanction                The lender's formal approval of a loan amount and
+                        terms
+TAT                     Turnaround time: time from submission to decision
+UPI                     Unified Payments Interface: India's instant
+                        payment system
+CDC                     Change Data Capture: Salesforce events published
+                        when records change
+                                                                            53 / 54
+Term              Meaning
+Custom Metadata   Configuration records that deploy with metadata;
+                  Apex reads them with getAll() or getInstance()
+                  without using a SOQL query
+Experience Cloud  Salesforce's product for customer and partner
+                  portals
+Grounding         Adding trusted Salesforce data to an AI prompt so
+                  the answer is based on facts
+LWC               Lightning Web Components: Salesforce's
+                  standards-based UI framework
+Named Credential  Salesforce setup that stores an endpoint and its
+                  authentication outside code
+Platform Event    A custom event message published and
+                  subscribed to on the Salesforce event bus
+Queueable         Asynchronous Apex job that supports callouts and
+                  chaining
+Sources
+LoanEase requirements specification (spec, business flow and session notes tabs)
+Execution Governors and Limits (Apex Developer Guide), fetched Dec 9, 2026
+Triggers and Order of Execution (Apex Developer Guide), fetched Dec 9, 2026
+LoanEase Finance, its personas, product parameters, retention periods and KPI targets
+are fictional sample values for the portfolio project.
+                                                                                       54 / 54

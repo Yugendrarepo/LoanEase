@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Risk_Category__c</fullName>
+    <description>Low at 750+, Medium 650-749, High below 650 (BR-11).</description>
+    <label>Risk Category</label>
+    <formula>IF(ISBLANK(Credit_Score__c), "", IF(Credit_Score__c &gt;= 750, "Low", IF(Credit_Score__c &gt;= 650, "Medium", "High")))</formula>
+    <type>Text</type>
+</CustomField>

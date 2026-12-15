@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Interest_Rate__c</fullName>
+    <description>Fixed annual interest rate for new applications (BR-06, BR-37).</description>
+    <label>Interest Rate (p.a.)</label>
+    <precision>5</precision>
+    <scale>2</scale>
+    <required>true</required>
+    <type>Percent</type>
+</CustomField>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <brand>
+        <headerColor>#0B5CAB</headerColor>
+        <shouldOverrideOrgTheme>false</shouldOverrideOrgTheme>
+    </brand>
+    <description>LoanEase internal app for Loan Officers, Branch Managers, Credit Head, Operations and Support.</description>
+    <formFactors>Large</formFactors>
+    <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
+    <label>LoanEase</label>
+    <navType>Standard</navType>
+    <tabs>standard-home</tabs>
+    <tabs>Applicant__c</tabs>
+    <tabs>Loan_Application__c</tabs>
+    <tabs>Loan_Account__c</tabs>
+    <tabs>EMI_Schedule__c</tabs>
+    <tabs>Payment__c</tabs>
+    <tabs>Loan_Product__c</tabs>
+    <tabs>standard-Case</tabs>
+    <tabs>standard-report</tabs>
+    <tabs>standard-Dashboard</tabs>
+    <tabs>Integration_Log__c</tabs>
+    <uiType>Lightning</uiType>
+</CustomApplication>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>FOIR__c</fullName>
+    <description>This loan EMI divided by monthly income (BR-12). POC excludes existing EMIs.</description>
+    <label>FOIR</label>
+    <formula>IF(OR(ISBLANK(Applicant__r.Monthly_Income__c), Applicant__r.Monthly_Income__c = 0), 0, EMI_Amount__c / Applicant__r.Monthly_Income__c)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <precision>8</precision>
+    <scale>2</scale>
+    <type>Percent</type>
+</CustomField>

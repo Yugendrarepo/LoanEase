@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VR_No_Future_Payment_Date</fullName>
+    <active>true</active>
+    <description>Payments are recorded after receipt.</description>
+    <errorConditionFormula>Payment_Date__c &gt; TODAY()</errorConditionFormula>
+    <errorDisplayField>Payment_Date__c</errorDisplayField>
+    <errorMessage>Payment date cannot be in the future.</errorMessage>
+</ValidationRule>

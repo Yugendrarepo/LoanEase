@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VR_Documents_Before_Credit_Check</fullName>
+    <active>true</active>
+    <description>Gate 1: documents verified before credit assessment.</description>
+    <errorConditionFormula>AND(ISCHANGED(Status__c), ISPICKVAL(Status__c,"Credit Check"), NOT(Documents_Verified__c))</errorConditionFormula>
+    <errorDisplayField>Status__c</errorDisplayField>
+    <errorMessage>All required documents must be verified before the credit check.</errorMessage>
+</ValidationRule>

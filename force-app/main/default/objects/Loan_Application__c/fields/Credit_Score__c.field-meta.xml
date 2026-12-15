@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Credit_Score__c</fullName>
+    <complianceGroup>PII</complianceGroup>
+    <description>Latest bureau score; set by CreditCheckQueueable (BR-14). Restricted data.</description>
+    <label>Credit Score</label>
+    <securityClassification>Restricted</securityClassification>
+    <precision>3</precision>
+    <scale>0</scale>
+    <type>Number</type>
+</CustomField>

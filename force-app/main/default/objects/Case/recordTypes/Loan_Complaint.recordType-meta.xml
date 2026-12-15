@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Loan_Complaint</fullName>
+    <active>true</active>
+    <description>Complaint raised by an applicant about a loan (FR-32, BP-10).</description>
+    <businessProcess>Loan_Complaint_Process</businessProcess>
+    <label>Loan Complaint</label>
+    <picklistValues>
+      <picklist>Origin</picklist>
+      <values>
+        <fullName>Web</fullName>
+        <default>false</default>
+      </values>
+      <values>
+        <fullName>Phone</fullName>
+        <default>false</default>
+      </values>
+      <values>
+        <fullName>Email</fullName>
+        <default>false</default>
+      </values>
+    </picklistValues>
+</RecordType>

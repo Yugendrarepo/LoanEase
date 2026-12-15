@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Document_Type__c</fullName>
+    <description>Document category; the required set depends on the product (BR-08).</description>
+    <label>Document Type</label>
+    <required>true</required>
+    <type>Picklist</type>
+    <valueSet>
+      <restricted>true</restricted>
+      <valueSetDefinition>
+        <sorted>false</sorted>
+        <value>
+          <fullName>PAN</fullName>
+          <default>false</default>
+          <label>PAN</label>
+        </value>
+        <value>
+          <fullName>Aadhaar</fullName>
+          <default>false</default>
+          <label>Aadhaar</label>
+        </value>
+        <value>
+          <fullName>Salary Slips</fullName>
+          <default>false</default>
+          <label>Salary Slips</label>
+        </value>
+        <value>
+          <fullName>Vehicle Quotation</fullName>
+          <default>false</default>
+          <label>Vehicle Quotation</label>
+        </value>
+        <value>
+          <fullName>Property Papers</fullName>
+          <default>false</default>
+          <label>Property Papers</label>
+        </value>
+      </valueSetDefinition>
+    </valueSet>
+</CustomField>

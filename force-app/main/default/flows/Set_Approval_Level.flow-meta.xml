@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <description>Before-save: flags applications above Rs 10 lakh for Credit Head approval (approval matrix).</description>
+    <label>Set Approval Level</label>
+    <processMetadataValues><name>BuilderType</name><value><stringValue>LightningFlowBuilder</stringValue></value></processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <formulas>
+        <name>fAbove</name>
+        <dataType>Boolean</dataType>
+        <expression>{!$Record.Loan_Amount__c} &gt; 1000000</expression>
+    </formulas>
+    <recordUpdates>
+        <name>Set_Flag</name>
+        <label>Set Flag</label>
+        <locationX>0</locationX><locationY>0</locationY>
+        <inputAssignments><field>Requires_Credit_Head_Approval__c</field><value><elementReference>fAbove</elementReference></value></inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <start>
+        <locationX>0</locationX><locationY>0</locationY>
+        <connector><targetReference>Set_Flag</targetReference></connector>
+        <object>Loan_Application__c</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>
