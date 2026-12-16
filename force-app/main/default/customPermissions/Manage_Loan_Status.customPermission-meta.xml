@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Lets an admin set an application to Approved by hand, to correct a mistake. Everyone else goes through the approval process.</description>
+    <isLicensed>false</isLicensed>
+    <label>Manage Loan Status</label>
+</CustomPermission>

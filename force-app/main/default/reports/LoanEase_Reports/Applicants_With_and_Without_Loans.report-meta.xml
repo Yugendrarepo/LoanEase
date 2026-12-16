@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>Applicant__c$City__c</field>
+    </columns>
+    <columns>
+        <field>Applicant__c$KYC_Status__c</field>
+    </columns>
+    <columns>
+        <field>Applicant__c.Loan_Applications__r$Name</field>
+    </columns>
+    <columns>
+        <field>Applicant__c.Loan_Applications__r$Status__c</field>
+    </columns>
+    <columns>
+        <aggregateTypes>Sum</aggregateTypes>
+        <field>Applicant__c.Loan_Applications__r$Loan_Amount__c</field>
+    </columns>
+    <description>Every applicant and their applications. Applicants with no application have an empty application column.</description>
+    <format>Summary</format>
+    <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
+        <field>Applicant__c$Name</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <name>Applicants with and without Loans</name>
+    <reportType>Applicants_With_Loan_Applications__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
+    <timeFrameFilter>
+        <dateColumn>Applicant__c$CreatedDate</dateColumn>
+        <interval>INTERVAL_CUSTOM</interval>
+    </timeFrameFilter>
+</Report>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Reminder_Due_Today__c</fullName>
+    <description>True on the day a reminder must go out: the EMI is unpaid and due in exactly 3 days. Drives the EMI_Due_Reminder flow (BR-36).</description>
+    <formula>AND(ISPICKVAL(Status__c,"Due"), Due_Date__c = TODAY() + 3)</formula>
+    <label>Reminder Due Today</label>
+    <type>Checkbox</type>
+</CustomField>

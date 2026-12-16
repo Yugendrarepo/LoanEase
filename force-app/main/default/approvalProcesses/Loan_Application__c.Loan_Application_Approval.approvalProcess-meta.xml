@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ApprovalProcess xmlns="http://soap.sforce.com/2006/04/metadata">
-    <active>false</active>
+    <active>true</active>
     <allowRecall>true</allowRecall>
     <allowedSubmitters><type>creator</type></allowedSubmitters>
     <allowedSubmitters><submitter>Loan_Officers_Group</submitter><type>group</type></allowedSubmitters>
@@ -11,7 +11,7 @@
         <criteriaItems><field>Loan_Application__c.Status__c</field><operation>equals</operation><value>Pending Approval</value></criteriaItems>
         <criteriaItems><field>Loan_Application__c.Documents_Verified__c</field><operation>equals</operation><value>true</value></criteriaItems>
     </entryCriteria>
-    <finalApprovalActions><action><name>Set_Approved</name><type>FieldUpdate</type></action></finalApprovalActions>
+    <finalApprovalActions><action><name>Set_Approved</name><type>FieldUpdate</type></action><action><name>Set_Approved_Date</name><type>FieldUpdate</type></action></finalApprovalActions>
     <finalApprovalRecordLock>false</finalApprovalRecordLock>
     <finalRejectionActions><action><name>Set_Rejected</name><type>FieldUpdate</type></action><action><name>Set_Rejection_Reason</name><type>FieldUpdate</type></action></finalRejectionActions>
     <finalRejectionRecordLock>false</finalRejectionRecordLock>
@@ -21,6 +21,7 @@
         <userHierarchyField>Manager</userHierarchyField>
     </nextAutomatedApprover>
     <processOrder>1</processOrder>
+    <recallActions><action><name>Set_Credit_Check</name><type>FieldUpdate</type></action></recallActions>
     <recordEditability>AdminOnly</recordEditability>
     <showApprovalHistory>true</showApprovalHistory>
     <approvalStep>

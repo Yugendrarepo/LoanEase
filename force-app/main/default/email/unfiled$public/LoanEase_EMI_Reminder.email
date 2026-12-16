@@ -1,0 +1,14 @@
+<html><body style="margin:0;background:#f3f5f8;font-family:Arial,Helvetica,sans-serif;color:#1f2937">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff">
+<tr><td style="background:#0B5CAB;color:#ffffff;padding:16px 24px;font-size:20px;font-weight:bold">LoanEase</td></tr>
+<tr><td style="padding:24px;font-size:15px;line-height:1.5">
+<p style="margin:0 0 14px">Dear {{{Recipient.Name}}},</p>
+<p style="margin:0 0 14px">Your EMI for loan <strong>{{{EMI_Schedule__c.Loan_Account__c}}}</strong> is due in 3 days.</p>
+<p style="margin:0 0 14px">Amount: {{{EMI_Schedule__c.EMI_Amount__c}}}<br>Due date: {{{EMI_Schedule__c.Due_Date__c}}}</p>
+<p style="margin:0 0 14px">If you have already paid, please ignore this message.</p>
+<p style="margin:0">The LoanEase team</p>
+</td></tr>
+</table>
+</td></tr></table>
+</body></html>

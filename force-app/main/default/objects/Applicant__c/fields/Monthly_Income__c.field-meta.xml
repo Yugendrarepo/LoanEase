@@ -2,11 +2,11 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Monthly_Income__c</fullName>
     <complianceGroup>PII</complianceGroup>
-    <description>Gross monthly income in whole rupees. Minimum 15,000 (BR-02). Restricted data: hidden from Support Agents.</description>
+    <description>Gross monthly income in whole rupees. Minimum 15,000 (BR-02). Restricted data: hidden from Support Agents. Not required on the field, so it can be hidden from Support Agents. VR_Required_Details enforces it.</description>
     <label>Monthly Income</label>
     <securityClassification>Restricted</securityClassification>
     <precision>12</precision>
     <scale>0</scale>
-    <required>true</required>
+    <required>false</required>
     <type>Currency</type>
 </CustomField>

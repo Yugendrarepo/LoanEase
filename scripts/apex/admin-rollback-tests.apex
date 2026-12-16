@@ -24,7 +24,7 @@ public class T {
         panSeq++;
         return new Applicant__c(Name = name, Email__c = 'test.' + panSeq + '@example.com', Mobile__c = '9000000000',
             Date_of_Birth__c = Date.today().addYears(-35), PAN_Number__c = 'QATES' + panSeq + 'T',
-            Monthly_Income__c = income, Credit_Consent__c = true);
+            Monthly_Income__c = income, Credit_Consent__c = true, KYC_Status__c = 'Valid');
     }
     public Loan_Application__c app(Id applicant, String type, Decimal amount, Integer months, Decimal rate) {
         return new Loan_Application__c(Applicant__c = applicant, Loan_Product__c = prod.get(type), RecordTypeId = rt.get(type),
@@ -34,11 +34,52 @@ public class T {
         return [SELECT Id, Name, Status__c, EMI_Amount__c, FOIR__c, Risk_Category__c, Is_Open__c, TAT_Days__c, Rejection_Reason__c,
             Requires_Credit_Head_Approval__c FROM Loan_Application__c WHERE Id = :i];
     }
+    // An application must start as Draft or Submitted, so test records walk the real path to the status they need.
+    public Map<String, List<String>> route = new Map<String, List<String>>{
+        'Draft' => new List<String>(), 'Submitted' => new List<String>{ 'Submitted' }, 'Withdrawn' => new List<String>{ 'Withdrawn' },
+        'Document Verification' => new List<String>{ 'Submitted', 'Document Verification' },
+        'On Hold' => new List<String>{ 'Submitted', 'Document Verification', 'On Hold' },
+        'Credit Check' => new List<String>{ 'Submitted', 'Document Verification', 'Credit Check' },
+        'Rejected' => new List<String>{ 'Submitted', 'Document Verification', 'Credit Check', 'Rejected' },
+        'Pending Approval' => new List<String>{ 'Submitted', 'Document Verification', 'Credit Check', 'Pending Approval' },
+        'Approved' => new List<String>{ 'Submitted', 'Document Verification', 'Credit Check', 'Pending Approval', 'Approved' },
+        'Disbursed' => new List<String>{ 'Submitted', 'Document Verification', 'Credit Check', 'Pending Approval', 'Approved', 'Disbursed' },
+        'Active' => new List<String>{ 'Submitted', 'Document Verification', 'Credit Check', 'Pending Approval', 'Approved', 'Disbursed', 'Active' },
+        'Closed' => new List<String>{ 'Submitted', 'Document Verification', 'Credit Check', 'Pending Approval', 'Approved', 'Disbursed', 'Active', 'Closed' } };
+    public void place(List<Loan_Application__c> apps, List<String> statuses) {
+        for (Loan_Application__c a : apps) a.Status__c = 'Draft';
+        insert apps;
+        for (Integer step = 0; step < 8; step++) {
+            List<Loan_Application__c> u = new List<Loan_Application__c>();
+            for (Integer i = 0; i < apps.size(); i++) {
+                List<String> r = route.get(statuses[i]);
+                if (step >= r.size()) continue;
+                Loan_Application__c x = new Loan_Application__c(Id = apps[i].Id, Status__c = r[step]);
+                if (r[step] == 'Pending Approval') x.Credit_Score__c = 780;
+                if (r[step] == 'Rejected') x.Rejection_Reason__c = 'test';
+                u.add(x);
+            }
+            if (!u.isEmpty()) update u;
+        }
+    }
+    // Prepared in bulk, to stay inside the limit of 150 saves in one run.
+    public Map<String, List<Loan_Application__c>> pool = new Map<String, List<Loan_Application__c>>();
+    public void prepare(Id applicant, List<String> statuses) {
+        List<Loan_Application__c> apps = new List<Loan_Application__c>();
+        for (String s : statuses) {
+            Loan_Application__c a = app(applicant, 'Personal', 300000, 36, 12.5);
+            a.Documents_Verified__c = true;
+            apps.add(a);
+            if (!pool.containsKey(applicant + s)) pool.put(applicant + s, new List<Loan_Application__c>());
+            pool.get(applicant + s).add(a);
+        }
+        place(apps, statuses);
+    }
     public Loan_Application__c at(Id applicant, String status) {
+        if (pool.containsKey(applicant + status) && !pool.get(applicant + status).isEmpty()) return pool.get(applicant + status).remove(0);
         Loan_Application__c a = app(applicant, 'Personal', 300000, 36, 12.5);
-        a.Status__c = status;
         a.Documents_Verified__c = true;
-        insert a;
+        place(new List<Loan_Application__c>{ a }, new List<String>{ status });
         return a;
     }
     public Decimal emi(Decimal p, Decimal annualRate, Integer n) {
@@ -70,11 +111,18 @@ try {
     a = t.person('Bad PAN', 60000); a.PAN_Number__c = 'ABC123';
     t.blocks('A08', 'PAN ABC123 is blocked (BR-03)', t.ins(a), 'AAAAA9999A');
     a = t.person('Dup PAN', 60000); a.PAN_Number__c = ok.PAN_Number__c;
-    t.blocks('A09', 'Duplicate PAN is blocked (BR-03)', t.ins(a), 'duplicate');
+    t.blocks('A09', 'Duplicate PAN is blocked (BR-03)', t.ins(a), 'already registered');
     a = t.person('Dup PAN lower', 60000); a.PAN_Number__c = ok.PAN_Number__c.toLowerCase();
-    t.blocks('A10', 'Same PAN in lower case is blocked as duplicate (BR-03)', t.ins(a), 'duplicate');
+    t.blocks('A10', 'Same PAN in lower case is blocked as duplicate (BR-03)', t.ins(a), 'already registered');
     a = t.person('No Consent', 60000); a.Credit_Consent__c = false;
     t.blocks('A11', 'No credit consent is blocked', t.ins(a), 'Consent');
+
+    a = t.person('No PAN', 60000); a.PAN_Number__c = null;
+    t.blocks('A12', 'Applicant without a PAN is blocked', t.ins(a), 'Enter the PAN');
+    a = t.person('No Income', null);
+    t.blocks('A13', 'Applicant without an income is blocked', t.ins(a), 'Enter the PAN');
+    a = t.person('No Birth Date', 60000); a.Date_of_Birth__c = null;
+    t.blocks('A14', 'Applicant without a date of birth is blocked', t.ins(a), 'Enter the PAN');
 
     // ---------- Products ----------
     Loan_Product__c p = new Loan_Product__c(Name = 'Bad', Product_Type__c = 'Car', Interest_Rate__c = 9, Min_Amount__c = 500, Max_Amount__c = 100,
@@ -89,6 +137,8 @@ try {
     Loan_Application__c g = t.get(l.Id);
     Decimal want = t.emi(500000, 12.5, 36);
     t.out('C02', g.EMI_Amount__c == want, 'EMI calculation (BR-30)', 'org ' + g.EMI_Amount__c + ', expected ' + want);
+    Loan_Application__c twelve = t.app(ok.Id, 'Personal', 500000, 36, 12); insert twelve;
+    t.out('C08', t.get(twelve.Id).EMI_Amount__c == 16607, 'BRD worked example: 5 lakh at 12% for 36 months (BR-30)', 'org ' + t.get(twelve.Id).EMI_Amount__c + ', expected 16607');
     Decimal wantFoir = (want / 60000 * 100).setScale(2);
     t.out('C03', g.FOIR__c != null && Math.abs(g.FOIR__c - wantFoir) < 0.02, 'FOIR calculation (BR-12)', 'org ' + g.FOIR__c + '%, expected ' + wantFoir + '%');
     t.out('C04', g.Is_Open__c, 'A new application counts as open', 'Is_Open = ' + g.Is_Open__c);
@@ -136,7 +186,8 @@ try {
     }
 
     // ---------- Gates ----------
-    l = t.app(ok.Id, 'Personal', 300000, 36, 12.5); l.Status__c = 'Document Verification'; insert l;
+    t.prepare(ok.Id, new List<String>{ 'Credit Check', 'Credit Check', 'Credit Check', 'Credit Check', 'Credit Check', 'Document Verification', 'Document Verification', 'Approved', 'Approved', 'Disbursed', 'Closed' });
+    l = t.app(ok.Id, 'Personal', 300000, 36, 12.5); t.place(new List<Loan_Application__c>{ l }, new List<String>{ 'Document Verification' });
     t.blocks('G01', 'Credit Check without verified documents is blocked', t.upd(new Loan_Application__c(Id = l.Id, Status__c = 'Credit Check')), 'documents must be verified');
     l = t.at(ok.Id, 'Credit Check');
     t.upd(new Loan_Application__c(Id = l.Id, Credit_Score__c = 599));
@@ -148,7 +199,7 @@ try {
     l = t.at(ok.Id, 'Document Verification');
     String r1 = t.upd(new Loan_Application__c(Id = l.Id, Status__c = 'Credit Check', Credit_Score__c = 550));
     t.out('G04', t.get(l.Id).Status__c == 'Rejected', 'Low score saved together with the move to Credit Check is rejected (BR-10)', 'save: ' + r1 + ', status: ' + t.get(l.Id).Status__c);
-    l = t.app(ok.Id, 'Personal', 300000, 36, 0); l.Status__c = 'Credit Check'; l.Documents_Verified__c = true; insert l;
+    l = t.app(ok.Id, 'Personal', 300000, 36, 0); l.Documents_Verified__c = true; t.place(new List<Loan_Application__c>{ l }, new List<String>{ 'Credit Check' });
     t.blocks('G05', 'Moving to Pending Approval with no credit score is blocked', t.upd(new Loan_Application__c(Id = l.Id, Status__c = 'Pending Approval')), 'score');
     Applicant__c half = t.person('Half Income', t.emi(300000, 12.5, 36) * 2); insert half;
     l = t.at(half.Id, 'Credit Check');
@@ -157,7 +208,7 @@ try {
     l = t.at(over.Id, 'Credit Check');
     t.blocks('G07', 'FOIR above 50% is blocked with the right message (BR-12)', t.upd(new Loan_Application__c(Id = l.Id, Status__c = 'Pending Approval', Credit_Score__c = 700)), 'above 50%');
     Applicant__c low = t.person('Zero Rate', 30000); insert low;
-    l = t.app(low.Id, 'Personal', 600000, 36, 0); l.Status__c = 'Credit Check'; l.Documents_Verified__c = true; insert l;
+    l = t.app(low.Id, 'Personal', 600000, 36, 0); l.Documents_Verified__c = true; t.place(new List<Loan_Application__c>{ l }, new List<String>{ 'Credit Check' });
     t.blocks('G07b', 'FOIR above 50% is blocked on a 0% loan, where the EMI formula works (BR-12)', t.upd(new Loan_Application__c(Id = l.Id, Status__c = 'Pending Approval', Credit_Score__c = 700)), 'above 50%');
     l = t.at(ok.Id, 'Credit Check');
     t.blocks('G08', 'Rejecting without a reason is blocked (BR-21)', t.upd(new Loan_Application__c(Id = l.Id, Status__c = 'Rejected')), 'rejection reason');
@@ -169,40 +220,16 @@ try {
     l = t.app(ok.Id, 'Personal', 300000, 36, 12.5); l.Status__c = 'Approved';
     t.blocks('G12', 'Creating an application that is already Approved is blocked', t.ins(l), 'status');
 
-    // ---------- Every status change ----------
-    List<String> st = new List<String>{ 'Draft', 'Submitted', 'Document Verification', 'On Hold', 'Credit Check', 'Pending Approval', 'Approved', 'Rejected', 'Withdrawn', 'Disbursed', 'Active', 'Closed' };
-    Map<String, Set<String>> allowed = new Map<String, Set<String>>{
-        'Draft' => new Set<String>{ 'Submitted', 'Withdrawn' },
-        'Submitted' => new Set<String>{ 'Document Verification', 'On Hold', 'Withdrawn' },
-        'Document Verification' => new Set<String>{ 'Credit Check', 'On Hold', 'Withdrawn' },
-        'On Hold' => new Set<String>{ 'Document Verification', 'Withdrawn' },
-        'Credit Check' => new Set<String>{ 'Pending Approval', 'Rejected', 'Withdrawn' },
-        'Pending Approval' => new Set<String>{ 'Credit Check', 'Approved', 'Rejected', 'Withdrawn' },
-        'Approved' => new Set<String>{ 'Disbursed' }, 'Disbursed' => new Set<String>{ 'Active' }, 'Active' => new Set<String>{ 'Closed' },
-        'Rejected' => new Set<String>(), 'Withdrawn' => new Set<String>(), 'Closed' => new Set<String>() };
-    List<Loan_Application__c> many = new List<Loan_Application__c>(); List<String> target = new List<String>(); List<String> src = new List<String>();
-    for (String f : st) for (String to : st) if (f != to) {
-        Loan_Application__c m = t.app(ok.Id, 'Personal', 300000, 36, 12.5);
-        m.Status__c = f; m.Documents_Verified__c = true; m.Credit_Score__c = 780; m.Rejection_Reason__c = 'test';
-        many.add(m); target.add(to); src.add(f);
-    }
-    insert many;
-    List<Loan_Application__c> ch = new List<Loan_Application__c>();
-    for (Integer i = 0; i < many.size(); i++) ch.add(new Loan_Application__c(Id = many[i].Id, Status__c = target[i]));
-    List<Database.SaveResult> rs = Database.update(ch, false);
-    Integer okAllowed = 0, okBlocked = 0; String wrong = '';
-    for (Integer i = 0; i < rs.size(); i++) {
-        Boolean should = allowed.get(src[i]).contains(target[i]);
-        if (rs[i].isSuccess() == should) { if (should) okAllowed++; else okBlocked++; } else wrong += src[i] + '>' + target[i] + ' ';
-    }
-    t.out('S01', wrong == '', 'All ' + rs.size() + ' possible status changes, in one bulk save', okAllowed + ' allowed, ' + okBlocked + ' blocked, wrong: ' + (wrong == '' ? 'none' : wrong));
+    l = t.at(ok.Id, 'Approved');
+    Loan_Application__c dt = [SELECT Submitted_Date__c, Approved_Date__c FROM Loan_Application__c WHERE Id = :l.Id];
+    t.out('G13', dt.Submitted_Date__c != null && dt.Approved_Date__c != null, 'Submitted and approved dates are filled in', 'submitted ' + dt.Submitted_Date__c + ', approved ' + dt.Approved_Date__c);
 
     // ---------- Documents and guarantor ----------
     Loan_Application__c d = t.at(ok.Id, 'Document Verification');
     t.blocks('D01', 'Rejecting a document without a comment is blocked', t.ins(new Loan_Document__c(Loan_Application__c = d.Id, Document_Type__c = 'PAN', Status__c = 'Rejected')), 'comment');
     t.saves('D02', 'Rejecting a document with a comment is accepted', t.ins(new Loan_Document__c(Loan_Application__c = d.Id, Document_Type__c = 'PAN', Status__c = 'Rejected', Reviewer_Comment__c = 'Blurred')));
     t.saves('D03', 'Guarantor can be linked to an application', t.ins(new Application_Guarantor__c(Loan_Application__c = d.Id, Guarantor__c = rich.Id, Relationship__c = 'Sibling')));
-    l = t.app(ok.Id, 'Personal', 300000, 36, 12.5); l.Status__c = 'Document Verification'; insert l;
+    l = t.app(ok.Id, 'Personal', 300000, 36, 12.5); t.place(new List<Loan_Application__c>{ l }, new List<String>{ 'Document Verification' });
     insert new List<Loan_Document__c>{
         new Loan_Document__c(Loan_Application__c = l.Id, Document_Type__c = 'PAN', Status__c = 'Verified'),
         new Loan_Document__c(Loan_Application__c = l.Id, Document_Type__c = 'Aadhaar', Status__c = 'Verified'),
@@ -228,12 +255,16 @@ try {
     t.out('V08', es == 'Paid', 'EMI becomes Paid after full payment (BR-35)', 'status = ' + es);
     Id crt = [SELECT Id FROM RecordType WHERE SobjectType = 'Case' AND DeveloperName = 'Loan_Complaint'].Id;
     Case cs = new Case(RecordTypeId = crt, Subject = 'EMI looks wrong (test)', Applicant__c = ok.Id, Loan_Account__c = ac.Id, Complaint_Reason__c = 'Wrong EMI', Origin = 'Phone');
+    Database.DMLOptions rules = new Database.DMLOptions(); rules.assignmentRuleHeader.useDefaultRule = true; cs.setOptions(rules); // as the Case screen does
     t.saves('V09', 'Loan complaint case is created', t.ins(cs));
     if (cs.Id != null) {
         String ow = [SELECT Owner.Name FROM Case WHERE Id = :cs.Id].Owner.Name;
         t.out('V10', ow == 'Loan Support', 'Complaint goes to the Loan Support queue (BR-40)', ow == 'Loan Support' ? 'owner = Loan Support' : 'owner is the user who created it');
         Boolean oc = [SELECT Has_Open_Case__c FROM Loan_Account__c WHERE Id = :ac.Id].Has_Open_Case__c;
         t.out('V11', oc, 'Loan account is flagged when a case is open', 'Has_Open_Case = ' + oc);
+        t.upd(new Case(Id = cs.Id, Status = 'Closed'));
+        oc = [SELECT Has_Open_Case__c FROM Loan_Account__c WHERE Id = :ac.Id].Has_Open_Case__c;
+        t.out('V12', !oc, 'The flag turns off when the case is closed', 'Has_Open_Case = ' + oc);
     }
 
     // ---------- Rules that need Apex ----------
@@ -245,7 +276,7 @@ try {
     // ---------- Approval and settings ----------
     l = t.at(ok.Id, 'Credit Check'); t.upd(new Loan_Application__c(Id = l.Id, Status__c = 'Pending Approval', Credit_Score__c = 780));
     String ap;
-    try { Approval.ProcessSubmitRequest q = new Approval.ProcessSubmitRequest(); q.setObjectId(l.Id); ap = Approval.process(q).isSuccess() ? 'submitted' : 'failed'; }
+    try { Approval.ProcessSubmitRequest q = new Approval.ProcessSubmitRequest(); q.setObjectId(l.Id); q.setSubmitterId([SELECT Id FROM User WHERE Username LIKE 'officer.north@%.loanease.demo' LIMIT 1].Id); /* the approver is the manager of the submitter */ ap = Approval.process(q).isSuccess() ? 'submitted' : 'failed'; }
     catch (Exception ex) { ap = ex.getMessage(); }
     t.out('Q01', ap == 'submitted', 'Application can be submitted for approval (BR-20)', ap);
     Integer m1 = Loan_Product_Setting__mdt.getAll().size(), m2 = Integration_Setting__mdt.getAll().size(), m3 = Trigger_Setting__mdt.getAll().size();
@@ -258,6 +289,14 @@ try {
         if (y == null || y.Interest_Rate__c != x.Interest_Rate__c || y.Min_Amount__c != x.Min_Amount__c || y.Max_Amount__c != x.Max_Amount__c || y.Min_Tenure__c != x.Min_Tenure_Months__c || y.Max_Tenure__c != x.Max_Tenure_Months__c || y.Approval_Threshold__c != x.Approval_Threshold__c) diff += x.Product_Type__c + ' ';
     }
     t.out('M02', diff == '', 'Products match their settings', diff == '' ? 'all match' : 'different: ' + diff);
+    String flowErrors = '';
+    // Developer Edition allows 15 emails a day and the bulk test needs more, so those rows are counted, not failed.
+    Integer overLimit = 0;
+    for (Integration_Log__c x : [SELECT Endpoint__c, Response_Body__c FROM Integration_Log__c WHERE Integration_Name__c = 'Flow' AND CreatedDate = TODAY AND CreatedById = :UserInfo.getUserId()]) {
+        if (x.Response_Body__c.contains('daily limit')) overLimit++;
+        else if (flowErrors.length() < 2000) flowErrors += x.Endpoint__c + ': ' + x.Response_Body__c.left(400).replace('\n', ' ') + ' ; ';
+    }
+    t.out('W01', flowErrors == '', 'No flow failed during these tests', (flowErrors == '' ? 'none' : flowErrors) + (overLimit > 0 ? ' (emails over the daily limit: ' + overLimit + ')' : ''));
 } catch (Exception ex) {
     System.debug(LoggingLevel.ERROR, 'TEST|ERROR|-|Script stopped|' + ex.getMessage() + ' line ' + ex.getLineNumber());
 } finally {

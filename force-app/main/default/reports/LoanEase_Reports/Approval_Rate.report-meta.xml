@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customDetailFormulas>
+        <calculatedFormula>IF(CONTAINS("Approved,Disbursed,Active,Closed", TEXT(Loan_Application__c.Status__c)), 1, 0)</calculatedFormula>
+        <dataType>Percent</dataType>
+        <description>1 when the application was approved, 0 when it was rejected. The average is the approval rate.</description>
+        <developerName>CDF1</developerName>
+        <label>Approved share</label>
+        <scale>0</scale>
+    </customDetailFormulas>
+    <columns>
+        <field>CUST_NAME</field>
+    </columns>
+    <columns>
+        <field>Loan_Application__c.Status__c</field>
+    </columns>
+    <columns>
+        <aggregateTypes>Average</aggregateTypes>
+        <field>CDF1</field>
+    </columns>
+    <columns>
+        <field>CUST_OWNER_NAME</field>
+    </columns>
+    <description>Approved as a share of approved plus rejected, for applications submitted this calendar year. Feeds the dashboard gauge.</description>
+    <filter>
+        <criteriaItems>
+            <column>Loan_Application__c.Status__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>equals</operator>
+            <value>Approved,Rejected,Disbursed,Active,Closed</value>
+        </criteriaItems>
+    </filter>
+    <format>Summary</format>
+    <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
+        <field>Loan_Application__c.Loan_Product__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <name>Approval Rate</name>
+    <reportType>CustomEntity$Loan_Application__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
+    <timeFrameFilter>
+        <dateColumn>Loan_Application__c.Submitted_Date__c</dateColumn>
+        <interval>INTERVAL_CURY</interval>
+    </timeFrameFilter>
+</Report>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EscalationRules xmlns="http://soap.sforce.com/2006/04/metadata">
+    <escalationRule>
+        <fullName>LoanEase Complaints</fullName>
+        <active>true</active>
+        <ruleEntry>
+            <businessHoursSource>None</businessHoursSource>
+            <criteriaItems>
+                <field>Case.RecordTypeId</field>
+                <operation>equals</operation>
+                <value>Loan Complaint</value>
+            </criteriaItems>
+            <escalationAction>
+                <assignedTo>Complaint_Escalations</assignedTo>
+                <assignedToTemplate>unfiled$public/LoanEase_Complaint_Escalated</assignedToTemplate>
+                <assignedToType>Queue</assignedToType>
+                <minutesToEscalation>1440</minutesToEscalation>
+                <notifyCaseOwner>false</notifyCaseOwner>
+            </escalationAction>
+            <escalationStartTime>CaseCreation</escalationStartTime>
+        </ruleEntry>
+    </escalationRule>
+</EscalationRules>

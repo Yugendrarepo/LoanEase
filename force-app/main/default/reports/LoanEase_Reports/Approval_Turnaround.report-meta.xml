@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <buckets>
+        <bucketType>number</bucketType>
+        <developerName>BucketField_TAT</developerName>
+        <masterLabel>Days to approve</masterLabel>
+        <nullTreatment>n</nullTreatment>
+        <sourceColumnName>Loan_Application__c.TAT_Days__c</sourceColumnName>
+        <useOther>false</useOther>
+        <values><sourceValues><to>2</to></sourceValues><value>0 to 2 days</value></values>
+        <values><sourceValues><from>2</from><to>5</to></sourceValues><value>3 to 5 days</value></values>
+        <values><sourceValues><from>5</from></sourceValues><value>6 days or more</value></values>
+    </buckets>
+    <columns>
+        <field>CUST_NAME</field>
+    </columns>
+    <columns>
+        <field>Loan_Application__c.Loan_Product__c</field>
+    </columns>
+    <columns>
+        <field>CUST_OWNER_NAME</field>
+    </columns>
+    <columns>
+        <field>Loan_Application__c.Submitted_Date__c</field>
+    </columns>
+    <columns>
+        <field>Loan_Application__c.Approved_Date__c</field>
+    </columns>
+    <columns>
+        <aggregateTypes>Average</aggregateTypes>
+        <field>Loan_Application__c.TAT_Days__c</field>
+    </columns>
+    <description>Days from submission to approval, grouped as 0 to 2, 3 to 5, and 6 or more.</description>
+    <filter>
+        <criteriaItems>
+            <column>Loan_Application__c.Approved_Date__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>notEqual</operator>
+            <value></value>
+        </criteriaItems>
+    </filter>
+    <format>Summary</format>
+    <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
+        <field>BucketField_TAT</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <name>Approval Turnaround</name>
+    <reportType>CustomEntity$Loan_Application__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
+    <timeFrameFilter>
+        <dateColumn>CUST_CREATED_DATE</dateColumn>
+        <interval>INTERVAL_CUSTOM</interval>
+    </timeFrameFilter>
+</Report>

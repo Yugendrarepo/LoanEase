@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>N14: for OverdueEmiBatch (Apex, not built yet). Sent when an EMI becomes overdue.</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>LoanEase: EMI Overdue</name>
+    <relatedEntityType>EMI_Schedule__c</relatedEntityType>
+    <style>none</style>
+    <subject>Your EMI for loan {{{EMI_Schedule__c.Loan_Account__c}}} is overdue</subject>
+    <type>custom</type>
+    <uiType>SFX</uiType>
+</EmailTemplate>

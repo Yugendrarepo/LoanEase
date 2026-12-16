@@ -1,0 +1,14 @@
+<html><body style="margin:0;background:#f3f5f8;font-family:Arial,Helvetica,sans-serif;color:#1f2937">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff">
+<tr><td style="background:#0B5CAB;color:#ffffff;padding:16px 24px;font-size:20px;font-weight:bold">LoanEase</td></tr>
+<tr><td style="padding:24px;font-size:15px;line-height:1.5">
+<p style="margin:0 0 14px">Dear {{{Recipient.Name}}},</p>
+<p style="margin:0 0 14px">Your application <strong>{{{Loan_Application__c.Name}}}</strong> is on hold because some documents have not reached us.</p>
+<p style="margin:0 0 14px">For this loan we need: {{{Loan_Application__c.Required_Documents__c}}}.</p>
+<p style="margin:0 0 14px">Send us the missing documents and we will continue with your application. You do not need to apply again.</p>
+<p style="margin:0">The LoanEase team</p>
+</td></tr>
+</table>
+</td></tr></table>
+</body></html>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Branch Managers who take over complaints after 24 hours (BR-41). Lets them edit Cases. Needs a full Salesforce licence, because a Salesforce Platform licence cannot edit Cases.</description>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Case.Applicant__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Case.Complaint_Reason__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Case.Loan_Account__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Complaint Escalation</label>
+    <objectPermissions>
+        <allowCreate>false</allowCreate>
+        <allowDelete>false</allowDelete>
+        <allowEdit>true</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
+        <object>Case</object>
+        <viewAllRecords>false</viewAllRecords>
+    </objectPermissions>
+    <recordTypeVisibilities>
+        <recordType>Case.Loan_Complaint</recordType>
+        <visible>true</visible>
+    </recordTypeVisibilities>
+    <applicationVisibilities>
+        <application>LoanEase_Support</application>
+        <visible>true</visible>
+    </applicationVisibilities>
+</PermissionSet>

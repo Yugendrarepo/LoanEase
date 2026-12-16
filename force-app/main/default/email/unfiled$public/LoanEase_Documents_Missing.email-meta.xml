@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>N5: sent when an application is put on hold because documents are missing 7 days after submission.</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>LoanEase: Documents Missing</name>
+    <relatedEntityType>Loan_Application__c</relatedEntityType>
+    <style>none</style>
+    <subject>Your application {{{Loan_Application__c.Name}}} is on hold: documents needed</subject>
+    <type>custom</type>
+    <uiType>SFX</uiType>
+</EmailTemplate>

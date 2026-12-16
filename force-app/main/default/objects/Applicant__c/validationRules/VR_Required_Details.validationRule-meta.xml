@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VR_Required_Details</fullName>
+    <active>true</active>
+    <description>PAN, monthly income and date of birth are mandatory. They are enforced here and not on the fields, because Salesforce cannot hide a required field from Support Agents (BR-42).</description>
+    <errorConditionFormula>OR(ISBLANK(PAN_Number__c), ISBLANK(Monthly_Income__c), ISBLANK(Date_of_Birth__c))</errorConditionFormula>
+    <errorMessage>Enter the PAN, monthly income and date of birth.</errorMessage>
+</ValidationRule>

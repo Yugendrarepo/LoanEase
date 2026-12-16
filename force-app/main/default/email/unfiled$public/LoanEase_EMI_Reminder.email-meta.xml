@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>N13: sent 3 days before an EMI is due.</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>LoanEase: EMI Reminder</name>
+    <relatedEntityType>EMI_Schedule__c</relatedEntityType>
+    <style>none</style>
+    <subject>Your EMI is due on {{{EMI_Schedule__c.Due_Date__c}}}</subject>
+    <type>custom</type>
+    <uiType>SFX</uiType>
+</EmailTemplate>

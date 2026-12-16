@@ -1,0 +1,7 @@
+Complaint {!Case.CaseNumber} has been open for more than 24 hours and is now in the Complaint Escalations queue.
+
+Subject: {!Case.Subject}
+Reason: {!Case.Complaint_Reason__c}
+Status: {!Case.Status}
+
+Open the case: {!Case.Link}

@@ -3,6 +3,26 @@
     <description>Customer Community applicant: own profile, applications (incl. withdraw), documents, loans, EMIs and complaints. Restricted credit fields hidden.</description>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Loan_Application__c.Required_Documents__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Applicant__c.Date_of_Birth__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Applicant__c.Monthly_Income__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Applicant__c.PAN_Number__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Applicant__c.Contact__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -310,6 +330,10 @@
         <object>Case</object>
         <viewAllRecords>false</viewAllRecords>
     </objectPermissions>
+    <recordTypeVisibilities>
+        <recordType>Case.Loan_Complaint</recordType>
+        <visible>true</visible>
+    </recordTypeVisibilities>
     <recordTypeVisibilities>
         <recordType>Loan_Application__c.Personal</recordType>
         <visible>true</visible>

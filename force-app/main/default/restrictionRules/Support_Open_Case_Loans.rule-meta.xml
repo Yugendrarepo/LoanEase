@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RestrictionRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <description>BR-42: Support Agents see only loan accounts with an open complaint.</description>
+    <enforcementType>Restrict</enforcementType>
+    <masterLabel>Support: loans with an open case</masterLabel>
+    <recordFilter>Has_Open_Case__c = true</recordFilter>
+    <targetEntity>Loan_Account__c</targetEntity>
+    <userCriteria>$Permission.Open_Case_Loans_Only = true</userCriteria>
+    <version>1</version>
+</RestrictionRule>

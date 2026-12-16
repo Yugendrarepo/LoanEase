@@ -3,6 +3,21 @@
     <description>API-only integration user for the partner REST API (INT-05), bulk upsert on PAN (INT-08) and logging.</description>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Applicant__c.Date_of_Birth__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Applicant__c.Monthly_Income__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Applicant__c.PAN_Number__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Applicant__c.Contact__c</field>
         <readable>true</readable>
     </fieldPermissions>

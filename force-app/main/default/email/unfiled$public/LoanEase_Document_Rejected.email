@@ -1,0 +1,14 @@
+<html><body style="margin:0;background:#f3f5f8;font-family:Arial,Helvetica,sans-serif;color:#1f2937">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff">
+<tr><td style="background:#0B5CAB;color:#ffffff;padding:16px 24px;font-size:20px;font-weight:bold">LoanEase</td></tr>
+<tr><td style="padding:24px;font-size:15px;line-height:1.5">
+<p style="margin:0 0 14px">Dear {{{Recipient.Name}}},</p>
+<p style="margin:0 0 14px">We could not accept a document for your application <strong>{{{Loan_Document__c.Loan_Application__c}}}</strong>.</p>
+<p style="margin:0 0 14px">Document: {{{Loan_Document__c.Document_Type__c}}}<br>Reason: {{{Loan_Document__c.Reviewer_Comment__c}}}</p>
+<p style="margin:0 0 14px">Please send a corrected copy, so we can continue.</p>
+<p style="margin:0">The LoanEase team</p>
+</td></tr>
+</table>
+</td></tr></table>
+</body></html>

@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <description>After-save on Applicant: when the PAN check becomes valid, applications that were only waiting for it move from Document Verification to Credit Check (decision Q5).</description>
+    <environments>Default</environments>
+    <interviewLabel>PAN Valid Advance Applications {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>PAN Valid Advance Applications</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordUpdates>
+        <name>Move_To_Credit_Check</name>
+        <label>Move To Credit Check</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <faultConnector>
+            <targetReference>Log_Fault</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Applicant__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Document Verification</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Documents_Verified__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Status__c</field>
+            <value>
+                <stringValue>Credit Check</stringValue>
+            </value>
+        </inputAssignments>
+        <object>Loan_Application__c</object>
+    </recordUpdates>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Move_To_Credit_Check</targetReference>
+        </connector>
+        <doesRequireRecordChangedToMeetCriteria>true</doesRequireRecordChangedToMeetCriteria>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>KYC_Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Valid</stringValue>
+            </value>
+        </filters>
+        <object>Applicant__c</object>
+        <recordTriggerType>Update</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <subflows>
+        <name>Log_Fault</name>
+        <label>Log Fault</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <flowName>Log_Flow_Fault</flowName>
+        <inputAssignments>
+            <name>FlowName</name>
+            <value>
+                <stringValue>PAN_Valid_Advance_Applications</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>ErrorText</name>
+            <value>
+                <elementReference>$Flow.FaultMessage</elementReference>
+            </value>
+        </inputAssignments>
+    </subflows>
+</Flow>

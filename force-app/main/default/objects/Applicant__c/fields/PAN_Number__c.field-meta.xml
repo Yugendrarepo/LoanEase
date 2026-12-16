@@ -2,12 +2,12 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>PAN_Number__c</fullName>
     <complianceGroup>PII</complianceGroup>
-    <description>PAN, upper case, format AAAAA9999A, unique case-insensitive (BR-03). External ID for the Bulk API upsert (INT-08).</description>
+    <description>PAN, upper case, format AAAAA9999A, unique case-insensitive (BR-03). External ID for the Bulk API upsert (INT-08). Not required on the field, so it can be hidden from Support Agents. VR_Required_Details enforces it.</description>
     <externalId>true</externalId>
     <label>PAN Number</label>
     <securityClassification>Restricted</securityClassification>
     <length>10</length>
-    <required>true</required>
+    <required>false</required>
     <unique>true</unique>
     <caseSensitive>false</caseSensitive>
     <type>Text</type>

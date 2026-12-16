@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Required_Documents__c</fullName>
+    <description>The documents this application needs, from Loan Product Setting. Self-employed applicants send tax returns instead of salary slips. Shown in emails and on the record page (BR-08).</description>
+    <formula>SUBSTITUTE(SUBSTITUTE(CASE(Loan_Product__r.Product_Type__c, "Personal", $CustomMetadata.Loan_Product_Setting__mdt.Personal.Required_Documents__c, "Home", $CustomMetadata.Loan_Product_Setting__mdt.Home.Required_Documents__c, "Car", $CustomMetadata.Loan_Product_Setting__mdt.Car.Required_Documents__c, ""), IF(ISPICKVAL(Employment_Type__c, "Self-employed"), "Salary Slips", "~"), "Tax Returns"), ",", ", ")</formula>
+    <label>Required Documents</label>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

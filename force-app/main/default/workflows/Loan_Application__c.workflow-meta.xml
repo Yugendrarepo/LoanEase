@@ -27,4 +27,24 @@
         <operation>Literal</operation>
         <protected>false</protected>
     </fieldUpdates>
+    <fieldUpdates>
+        <fullName>Set_Approved_Date</fullName>
+        <description>Stamps the approval date for the turnaround report.</description>
+        <field>Approved_Date__c</field>
+        <formula>NOW()</formula>
+        <name>Set Approved Date</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>Set_Credit_Check</fullName>
+        <description>A recalled approval goes back to Credit Check (BRD status transitions).</description>
+        <field>Status__c</field>
+        <literalValue>Credit Check</literalValue>
+        <name>Set Credit Check</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+    </fieldUpdates>
 </Workflow>

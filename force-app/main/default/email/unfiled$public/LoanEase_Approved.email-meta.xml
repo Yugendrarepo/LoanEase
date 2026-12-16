@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>N9: sent when a loan has final approval.</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>LoanEase: Loan Approved</name>
+    <relatedEntityType>Loan_Application__c</relatedEntityType>
+    <style>none</style>
+    <subject>Your loan {{{Loan_Application__c.Name}}} is approved</subject>
+    <type>custom</type>
+    <uiType>SFX</uiType>
+</EmailTemplate>

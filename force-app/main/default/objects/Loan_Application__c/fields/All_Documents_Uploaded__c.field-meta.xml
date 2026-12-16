@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>All_Documents_Uploaded__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>True when every required document has been uploaded and none of them is rejected. Set by the Document_Verification_Complete flow. Drives the 7-day hold (BP-03).</description>
+    <label>All Documents Uploaded</label>
+    <type>Checkbox</type>
+</CustomField>

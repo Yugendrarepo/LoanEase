@@ -8,6 +8,7 @@ Read these before changing the related part:
 - `Requirements/specs.md`: exact names, messages and settings. It wins over `Design/design.md`.
 - `docs/LoanEase-documentation.md`: how each component works now, why, and the known limits.
 - `QA/test-scenarios.md`: how the behaviour is tested.
+- `Requirements/brd.txt`: the full BRD. Never read it whole. Search for the ID you need, such as BR-35, and read only those lines.
 
 The metadata that gets deployed is in `force-app/main/default/`. Project skills are in `.claude/skills/`.
 
@@ -61,4 +62,13 @@ Also ask before deleting metadata or records, activating or deactivating automat
 
 ## Things that break easily
 
-Nothing recorded yet. When a problem comes up that the files do not make obvious, add it here with the reason.
+When a problem comes up that the files do not make obvious, add it here with the reason.
+
+- **Making a field not required gives every profile access to it.** Salesforce adds read and edit access. For PAN, income and date of birth, run `scripts/apex/remove-profile-access-to-restricted-fields.apex` afterwards, then the role tests.
+- **Platform licences cannot have any Case access.** A permission set that includes Case cannot be assigned to those users. Keep Case access in `Complaint_Viewer` and `Complaint_Escalation`.
+- **Lightning email templates have three limits.** They are sent only to a Contact, they do not accept fields from a related record (`Applicant__r.Name`), and the object they describe must have `enableActivities` on.
+- **Lightning email template folders cannot be deployed with the CLI.** The templates are in `email/unfiled$public` with the prefix `LoanEase_`.
+- **A new status needs changes in several places:** `VR_Status_Transition`, the three Path files, the status reports and the Loan Application page, which shows sections and buttons by status.
+- **Dashboard tables name columns differently from reports.** A report uses `EMI_Schedule__c$Due_Date__c`; the dashboard uses `EMI_Schedule__c.Due_Date__c`, and a lookup ends in `.Name`.
+- **Running a report in anonymous Apex breaks the rollback**, so test data can be saved. Test reports with `QA/role-tests/`.
+- **"Cannot reach the target org" before a deployment** usually means the computer is short of memory and the check timed out. Run `sf org display --target-org LoanEase`, then try again.

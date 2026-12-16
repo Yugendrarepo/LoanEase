@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Limits the user to loan accounts that have an open complaint (BR-42). Used by the Loan Account restriction rule.</description>
+    <isLicensed>false</isLicensed>
+    <label>Open Case Loans Only</label>
+</CustomPermission>

@@ -120,4 +120,28 @@
         <shortDescription>Payment validation</shortDescription>
         <value>The payment exceeds the EMI amount due.</value>
     </labels>
+    <labels>
+        <fullName>Msg_Rejected_At_Approval</fullName>
+        <categories>LoanEase</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Placeholder the approval process writes; the officer replaces it (BR-21)</shortDescription>
+        <value>Rejected at approval - see approval history comments</value>
+    </labels>
+    <labels>
+        <fullName>Msg_Withdraw_Recall_First</fullName>
+        <categories>LoanEase</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Withdraw while an approval is pending (FR-11)</shortDescription>
+        <value>This application is waiting for approval. Recall the approval request first, then withdraw the application.</value>
+    </labels>
+    <labels>
+        <fullName>Msg_Withdraw_Done</fullName>
+        <categories>LoanEase</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Withdraw confirmation (FR-11)</shortDescription>
+        <value>The application is withdrawn. Nothing more will happen with it.</value>
+    </labels>
 </CustomLabels>

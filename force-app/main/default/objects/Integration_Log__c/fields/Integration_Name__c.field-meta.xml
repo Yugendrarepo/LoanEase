@@ -38,6 +38,11 @@
           <default>false</default>
           <label>Platform Event</label>
         </value>
+        <value>
+          <fullName>Flow</fullName>
+          <default>false</default>
+          <label>Flow</label>
+        </value>
       </valueSetDefinition>
     </valueSet>
 </CustomField>

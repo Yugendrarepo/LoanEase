@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>CUST_NAME</field>
+    </columns>
+    <columns>
+        <field>Integration_Log__c.Status_Code__c</field>
+    </columns>
+    <columns>
+        <field>Integration_Log__c.Response_Body__c</field>
+    </columns>
+    <columns>
+        <field>Integration_Log__c.Loan_Application__c</field>
+    </columns>
+    <columns>
+        <aggregateTypes>Average</aggregateTypes>
+        <field>Integration_Log__c.Duration_ms__c</field>
+    </columns>
+    <columns>
+        <field>CUST_CREATED_DATE</field>
+    </columns>
+    <description>Failed calls and failed automations this week, by integration and endpoint.</description>
+    <filter>
+        <criteriaItems>
+            <column>Integration_Log__c.Success__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>equals</operator>
+            <value>0</value>
+        </criteriaItems>
+    </filter>
+    <format>Summary</format>
+    <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
+        <field>Integration_Log__c.Integration_Name__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
+        <field>Integration_Log__c.Endpoint__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <name>Integration Failures</name>
+    <reportType>CustomEntity$Integration_Log__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
+    <timeFrameFilter>
+        <dateColumn>CUST_CREATED_DATE</dateColumn>
+        <interval>INTERVAL_THISWEEK</interval>
+    </timeFrameFilter>
+</Report>

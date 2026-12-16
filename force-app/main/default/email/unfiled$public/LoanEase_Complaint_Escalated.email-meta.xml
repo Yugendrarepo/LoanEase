@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>N18: tells the Branch Managers that a complaint is still open after 24 hours. Classic template, because Case rules cannot use Lightning templates.</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>LoanEase: Complaint Escalated</name>
+    <style>none</style>
+    <subject>Complaint {!Case.CaseNumber} is still open after 24 hours</subject>
+    <type>text</type>
+</EmailTemplate>

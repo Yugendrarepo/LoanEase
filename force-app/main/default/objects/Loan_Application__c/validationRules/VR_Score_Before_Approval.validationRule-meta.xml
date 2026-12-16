@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VR_Score_Before_Approval</fullName>
+    <active>true</active>
+    <description>BRD status transitions: Pending Approval needs a credit score of 600 or more.</description>
+    <errorConditionFormula>AND(ISCHANGED(Status__c), ISPICKVAL(Status__c,"Pending Approval"), OR(ISBLANK(Credit_Score__c), Credit_Score__c &lt; 600))</errorConditionFormula>
+    <errorDisplayField>Status__c</errorDisplayField>
+    <errorMessage>A credit score of 600 or more is needed before approval. Run the credit check first.</errorMessage>
+</ValidationRule>

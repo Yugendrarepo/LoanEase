@@ -1,0 +1,14 @@
+<html><body style="margin:0;background:#f3f5f8;font-family:Arial,Helvetica,sans-serif;color:#1f2937">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff">
+<tr><td style="background:#0B5CAB;color:#ffffff;padding:16px 24px;font-size:20px;font-weight:bold">LoanEase</td></tr>
+<tr><td style="padding:24px;font-size:15px;line-height:1.5">
+<p style="margin:0 0 14px">Dear {{{Recipient.Name}}},</p>
+<p style="margin:0 0 14px">Thank you for applying. Your application number is <strong>{{{Loan_Application__c.Name}}}</strong>. Please quote it when you contact us.</p>
+<p style="margin:0 0 14px">Product: {{{Loan_Application__c.Loan_Product__c}}}<br>Amount: {{{Loan_Application__c.Loan_Amount__c}}}<br>Tenure: {{{Loan_Application__c.Tenure_Months__c}}} months</p>
+<p style="margin:0 0 14px">Next step: send us your documents. For this loan we need: {{{Loan_Application__c.Required_Documents__c}}}.</p>
+<p style="margin:0">The LoanEase team</p>
+</td></tr>
+</table>
+</td></tr></table>
+</body></html>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Documents_Overdue__c</fullName>
+    <description>True when required documents are still missing 7 days after submission. The Missing_Documents_Hold flow puts these applications on hold (FR-15).</description>
+    <formula>AND(OR(ISPICKVAL(Status__c,"Submitted"), ISPICKVAL(Status__c,"Document Verification")), NOT(All_Documents_Uploaded__c), NOT(Documents_Verified__c), NOT(ISBLANK(Submitted_Date__c)), DATEVALUE(Submitted_Date__c) &lt;= TODAY() - 7)</formula>
+    <label>Documents Overdue</label>
+    <type>Checkbox</type>
+</CustomField>

@@ -34,6 +34,11 @@
           <default>false</default>
           <label>Property Papers</label>
         </value>
+        <value>
+          <fullName>Tax Returns</fullName>
+          <default>false</default>
+          <label>Tax Returns</label>
+        </value>
       </valueSetDefinition>
     </valueSet>
 </CustomField>

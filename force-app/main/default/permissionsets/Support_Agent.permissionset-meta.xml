@@ -1,9 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
     <applicationVisibilities>
+        <application>LoanEase_Support</application>
+        <visible>true</visible>
+    </applicationVisibilities>
+    <applicationVisibilities>
         <application>LoanEase</application>
         <visible>true</visible>
     </applicationVisibilities>
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>Open_Case_Loans_Only</name>
+    </customPermissions>
     <description>Support Agent: works complaint Cases; never sees PAN, income, date of birth, credit score, FOIR or AI summary (BR-42).</description>
     <fieldPermissions>
         <editable>false</editable>
@@ -276,6 +284,10 @@
         <object>Case</object>
         <viewAllRecords>false</viewAllRecords>
     </objectPermissions>
+    <recordTypeVisibilities>
+        <recordType>Case.Loan_Complaint</recordType>
+        <visible>true</visible>
+    </recordTypeVisibilities>
     <tabSettings>
         <tab>Loan_Account__c</tab>
         <visibility>Visible</visibility>

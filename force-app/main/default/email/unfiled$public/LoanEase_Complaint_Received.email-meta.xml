@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>N17: sent by the Complaint_Received_Email flow when a loan complaint is created.</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>LoanEase: Complaint Received</name>
+    <relatedEntityType>Case</relatedEntityType>
+    <style>none</style>
+    <subject>We have received your complaint {{{Case.CaseNumber}}}</subject>
+    <type>custom</type>
+    <uiType>SFX</uiType>
+</EmailTemplate>

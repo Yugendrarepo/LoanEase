@@ -44,6 +44,8 @@ These apply to all tasks, so they are not repeated below.
 
 ## Questions to answer first
 
+Answered by the user on 2026-12-15: Q1, Q3, Q4, Q5, Q7 and Q8, all as suggested. Q2: there were only two free Salesforce licences, so six demo users were created and the other four have Platform licences (see the documentation). **Still open: Q6 and Q9.**
+
 | ID | Question | Suggested answer | Needed for |
 |---|---|---|---|
 | Q1 | PAN, income and date of birth are required fields, so Salesforce cannot hide them from Support Agents. How should they be hidden? | Make them not required on the field, and require them with a validation rule | T03 |
@@ -73,28 +75,28 @@ No task is needed for these. T24 tests them again.
 
 | Task | What | Status |
 |---|---|---|
-| T01 | EMI and age formulas | Not started |
-| T02 | Status and rejection rules | Not started |
-| T03 | Support Agent access | Not started |
-| T04 | Users and approval process | Not started |
+| T01 | EMI and age formulas | Done 2026-12-15 |
+| T02 | Status and rejection rules | Done 2026-12-15 |
+| T03 | Support Agent access | Done 2026-12-15 |
+| T04 | Users and approval process | Done 2026-12-15, except the user still has to test approve and reject |
 | T05 | Apex foundation | Not started |
-| T06 | Applicant rules | Not started |
+| T06 | Applicant rules | Admin part done 2026-12-15 (duplicate rule, change events on). Apex part not started |
 | T07 | Application rules | Not started |
 | T08 | EMI calculator | Not started |
-| T09 | Emails | Not started |
-| T10 | Documents | Not started |
+| T09 | Emails | Done 2026-12-15, except the user still has to check a delivered email |
+| T10 | Documents | Admin part done 2026-12-15. Upload component not started |
 | T11 | KYC check | Not started |
 | T12 | Credit check | Not started |
-| T13 | After approval | Not started |
+| T13 | After approval | Admin part done 2026-12-15. Live toast (LWC) not started |
 | T14 | Disbursement and EMI schedule | Not started |
 | T15 | Payments and closure | Not started |
-| T16 | Nightly and daily jobs | Not started |
-| T17 | Withdrawal | Not started |
+| T16 | Nightly and daily jobs | Admin part done 2026-12-15 (reminder and missing documents). Nightly overdue job (Apex) not started |
+| T17 | Withdrawal | Done 2026-12-15 for internal users. Portal part is in T19 |
 | T18 | Partner API | Not started |
 | T19 | Applicant portal | Not started |
-| T20 | Complaints | Not started |
-| T21 | Officer screens | Not started |
-| T22 | Reports and dashboard | Not started |
+| T20 | Complaints | Admin part done 2026-12-15. Portal part is in T19 |
+| T21 | Officer screens | Admin part done 2026-12-15 (pages, Support console, Record Payment). LWC parts not started |
+| T22 | Reports and dashboard | Done 2026-12-15. Three dashboard copies were added for the Monday email, because Salesforce cannot email a dashboard that runs as the logged-in user. Each manager still has to subscribe |
 | T23 | AI features | Not started |
 | T24 | Full test and fresh install | Not started |
 

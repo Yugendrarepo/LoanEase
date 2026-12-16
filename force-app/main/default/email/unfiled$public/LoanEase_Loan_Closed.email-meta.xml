@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>N16: for PaymentTrigger (Apex, not built yet). Sent when a loan is fully repaid.</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>LoanEase: Loan Closed</name>
+    <relatedEntityType>Loan_Account__c</relatedEntityType>
+    <style>none</style>
+    <subject>Your loan {{{Loan_Account__c.Name}}} is fully repaid</subject>
+    <type>custom</type>
+    <uiType>SFX</uiType>
+</EmailTemplate>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>N2: sent when an application is submitted.</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>LoanEase: Application Received</name>
+    <relatedEntityType>Loan_Application__c</relatedEntityType>
+    <style>none</style>
+    <subject>We have received your loan application {{{Loan_Application__c.Name}}}</subject>
+    <type>custom</type>
+    <uiType>SFX</uiType>
+</EmailTemplate>

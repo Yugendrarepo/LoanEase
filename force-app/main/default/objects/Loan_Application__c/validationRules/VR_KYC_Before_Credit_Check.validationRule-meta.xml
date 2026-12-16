@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VR_KYC_Before_Credit_Check</fullName>
+    <active>true</active>
+    <description>Gate 1: the PAN must be confirmed before the credit check (lifecycle stage table, decision Q5). A recall from Pending Approval is not affected.</description>
+    <errorConditionFormula>AND(ISCHANGED(Status__c), ISPICKVAL(PRIORVALUE(Status__c),"Document Verification"), ISPICKVAL(Status__c,"Credit Check"), NOT(ISPICKVAL(Applicant__r.KYC_Status__c,"Valid")))</errorConditionFormula>
+    <errorDisplayField>Status__c</errorDisplayField>
+    <errorMessage>The PAN check must be valid before the credit check. Verify the PAN on the applicant first.</errorMessage>
+</ValidationRule>

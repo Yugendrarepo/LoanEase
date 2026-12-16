@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>N15: for OverdueEmiBatch (Apex, not built yet). The batch replaces [OVERDUE_COUNT] and [OVERDUE_AMOUNT].</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>LoanEase: Overdue Summary</name>
+    <style>none</style>
+    <subject>Overdue EMIs: last night</subject>
+    <type>custom</type>
+    <uiType>SFX</uiType>
+</EmailTemplate>
